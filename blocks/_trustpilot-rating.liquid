@@ -1,0 +1,60 @@
+<div class="trustpilot-rating-block" data-rating="4.4" data-source="trustpilot" {{ block.shopify_attributes }}>
+  <span class="trustpilot-rating-block__text">Trustpilot</span>
+  <span class="trustpilot-rating-block__divider">·</span>
+  <span class="trustpilot-rating-block__score">4,4 / 5</span>
+  <span class="trustpilot-rating-block__divider">·</span>
+  <a href="https://www.trustpilot.com/review/luca-luce.no" class="trustpilot-rating-block__link">Se anmeldelser</a>
+</div>
+
+{% stylesheet %}
+  .trustpilot-rating-block {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--gap-xs);
+    font-size: var(--font-size-xs);
+    letter-spacing: 0.02em;
+    line-height: 1.4;
+    margin: var(--gap-sm) 0;
+    color: var(--color-foreground);
+  }
+
+  .trustpilot-rating-block__text {
+    font-weight: 500;
+  }
+
+  .trustpilot-rating-block__score {
+    font-weight: 500;
+  }
+
+  .trustpilot-rating-block__divider {
+    opacity: 0.4;
+  }
+
+  .trustpilot-rating-block__link {
+    color: var(--color-foreground);
+    text-decoration: underline;
+    text-decoration-thickness: 0.5px;
+    text-underline-offset: 2px;
+    transition: opacity var(--animation-values-fast);
+  }
+
+  .trustpilot-rating-block__link:hover {
+    opacity: 0.7;
+  }
+
+  @media screen and (max-width: 749px) {
+    .trustpilot-rating-block {
+      font-size: var(--font-size-xs);
+      gap: var(--gap-xs);
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Trustpilot Rating",
+  "tag": "div",
+  "class": "trustpilot-rating-block--wrapper",
+  "settings": []
+}
+{% endschema %}

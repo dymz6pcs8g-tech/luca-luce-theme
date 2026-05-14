@@ -114,6 +114,10 @@
               },
               "blocks": {}
             },
+            "trustpilot_rating_block": {
+              "type": "_trustpilot-rating",
+              "settings": {}
+            },
             "product_description_TCVxUn": {
               "type": "product-description",
               "name": "t:names.product_description",
@@ -191,6 +195,7 @@
           "block_order": [
             "heading_m7KmQQ",
             "price_a7krng",
+            "trustpilot_rating_block",
             "product_description_TCVxUn",
             "variant_picker_R3rGDr",
             "buy_buttons_eYQEYi"

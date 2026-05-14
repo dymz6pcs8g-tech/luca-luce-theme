@@ -81,12 +81,16 @@
         endif
       %}
       {% capture list_items %}
+        {% assign rendered_count = 0 %}
         {% for product in products limit: section.settings.max_products %}
-          <div class="resource-list__item">
-            {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
-          </div>
-          {% unless forloop.last %}
-            <!--@list/split-->
+          {% unless product.gift_card or product.type contains 'Gift Card' or product.handle contains 'gavekort' or product.title contains 'Gavekort' %}
+            <div class="resource-list__item">
+              {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
+            </div>
+            {% assign rendered_count = rendered_count | plus: 1 %}
+            {% unless forloop.last %}
+              <!--@list/split-->
+            {% endunless %}
           {% endunless %}
         {% endfor %}
       {% endcapture %}
@@ -96,12 +100,17 @@
         assign slide_content = list_items | strip
         assign slides = slide_content | split: '<!--@list/split-->'
 
-        if products != blank and products.size > 0
+        if rendered_count > 0
           assign has_recommendations = 'true'
         else
           assign has_recommendations = 'false'
         endif
       %}
+
+      <div class="product-recommendations__intro">
+        <hr class="product-recommendations__divider">
+        <h2 class="product-recommendations__title">Våre andre produkter</h2>
+      </div>
 
       <div
         class="
@@ -126,7 +135,7 @@
             {% render 'resource-list-carousel',
               ref: 'resourceListCarousel',
               slides: slides,
-              slide_count: recommendations.products.size,
+              slide_count: rendered_count,
               settings: section.settings
             %}
         {% endcase %}
@@ -150,7 +159,7 @@
           {% render 'resource-list-carousel',
             ref: 'resourceListCarouselMobile',
             slides: slides,
-            slide_count: recommendations.products.size,
+            slide_count: rendered_count,
             settings: section.settings
           %}
         </div>
@@ -186,6 +195,96 @@
 
   product-recommendations:has([data-has-recommendations='false']) {
     display: none;
+  }
+
+  /* Sleeker product recommendations styling */
+  .product-recommendations .product-card {
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .product-recommendations .product-card__content {
+    padding: var(--gap-xs);
+  }
+
+  .product-recommendations .product-card__image {
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    width: 100%;
+    display: block;
+    margin: 0 auto;
+  }
+
+  .product-recommendations .product-card__title {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-sm);
+    font-weight: 400;
+    text-align: center;
+    margin: var(--gap-xs) 0;
+    color: var(--color-foreground);
+  }
+
+  .product-recommendations .product-card__price {
+    font-size: var(--font-size-sm);
+    text-align: center;
+    color: var(--color-foreground);
+  }
+
+  .product-recommendations .resource-list {
+    gap: var(--gap-md);
+  }
+
+  .product-recommendations .resource-list__item {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* For single recommendation, center it */
+  .product-recommendations .resource-list:has(.resource-list__item:only-child) {
+    justify-content: center;
+  }
+
+  /* Heading styling */
+  .product-recommendations__intro {
+    text-align: center;
+    margin-bottom: var(--gap-lg);
+  }
+
+  .product-recommendations__divider {
+    border: none;
+    border-top: 1px solid var(--color-border);
+    margin: 0 auto var(--gap-sm);
+    width: 50px;
+  }
+
+  .product-recommendations__title {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-lg);
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    color: var(--color-foreground);
+    margin: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-recommendations .product-card__content {
+      padding: var(--gap-xs);
+    }
+
+    .product-recommendations .resource-list {
+      gap: var(--gap-sm);
+    }
+
+    .product-recommendations__intro {
+      margin-bottom: var(--gap-md);
+    }
+
+    .product-recommendations__title {
+      font-size: var(--font-size-md);
+    }
   }
 {% endstylesheet %}
 

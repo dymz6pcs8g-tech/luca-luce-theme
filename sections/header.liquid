@@ -323,6 +323,16 @@
     }
   }
 
+  body:has(main[data-template="product"]) .header[transparent] {
+    position: relative;
+    background-color: var(--color-background, #fff);
+    --header-bg-color: var(--color-background, #fff);
+  }
+
+  body:has(main[data-template="product"]) .header[transparent] .header__row {
+    background-color: var(--color-background, #fff);
+  }
+
   :is(
       .header[transparent]:not([data-sticky-state='active']),
       .header[transparent='always'][data-sticky-state='active'],

@@ -47,6 +47,12 @@
     justify-content: center;
   }
 
+  /* Hide old static Trustpilot rating image */
+  img[alt*="trustpilot" i],
+  img[src*="trustpilot" i] {
+    display: none !important;
+  }
+
   @media screen and (min-width: 750px) {
     .product-details > .group-block {
       height: min-content;
@@ -115,6 +121,9 @@
     },
     {
       "type": "review"
+    },
+    {
+      "type": "_trustpilot-rating"
     },
     {
       "type": "accelerated-checkout"

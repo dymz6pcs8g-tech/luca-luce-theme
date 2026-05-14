@@ -86,6 +86,39 @@
     {% endfor %}
   </div>
 
+  <div class="product-tech-specs">
+    <div class="product-tech-specs__grid">
+      <div class="product-tech-specs__item">
+        <span class="product-tech-specs__label">Glass</span>
+        <span class="product-tech-specs__value">Polariserte UV400-glass</span>
+      </div>
+      <div class="product-tech-specs__item">
+        <span class="product-tech-specs__label">Funksjon</span>
+        <span class="product-tech-specs__value">Reduserer refleksjoner fra vei, vann og snø</span>
+      </div>
+      <div class="product-tech-specs__item">
+        <span class="product-tech-specs__label">Materiale</span>
+        <span class="product-tech-specs__value">Lett acetatramme</span>
+      </div>
+      <div class="product-tech-specs__item">
+        <span class="product-tech-specs__label">Vekt</span>
+        <span class="product-tech-specs__value">26 gram</span>
+      </div>
+      <div class="product-tech-specs__item">
+        <span class="product-tech-specs__label">Størrelse</span>
+        <span class="product-tech-specs__value">55–16–145</span>
+      </div>
+      <div class="product-tech-specs__item">
+        <span class="product-tech-specs__label">Opprinnelse</span>
+        <span class="product-tech-specs__value">Designet i Oslo</span>
+      </div>
+      <div class="product-tech-specs__item product-tech-specs__item--full">
+        <span class="product-tech-specs__label">Inkludert</span>
+        <span class="product-tech-specs__value">Etui og pusseklut inkludert</span>
+      </div>
+    </div>
+  </div>
+
   {% content_for 'blocks' %}
 </div>
 
@@ -99,6 +132,96 @@
     display: grid;
     grid-template-columns: subgrid;
     grid-column: 1 / -1;
+  }
+
+  .product-tech-specs {
+    max-width: 920px;
+    margin: 4rem auto 2.75rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(20, 56, 46, 0.18);
+  }
+
+  .product-tech-specs__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 4rem;
+    row-gap: 2rem;
+  }
+
+  .product-tech-specs__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(20, 56, 46, 0.10);
+  }
+
+  .product-tech-specs__item--full {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, 420px);
+    margin: 0 auto;
+    text-align: center;
+    border-bottom: none;
+  }
+
+  .product-tech-specs__label {
+    display: block;
+    margin-bottom: 0.45rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(20, 56, 46, 0.62);
+  }
+
+  .product-tech-specs__value {
+    font-family: var(--font-h2--family);
+    font-size: clamp(1.05rem, 1.2vw, 1.35rem);
+    line-height: 1.35;
+    color: #14382E;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-tech-specs {
+      max-width: 100%;
+      margin: 3rem auto 2.75rem;
+      padding: 1.75rem 1.25rem 0;
+      border-top: 1px solid rgba(20, 56, 46, 0.18);
+    }
+
+    .product-tech-specs__grid {
+      grid-template-columns: 1fr;
+      row-gap: 1.35rem;
+    }
+
+    .product-tech-specs__item {
+      padding-bottom: 1rem;
+    }
+
+    .product-tech-specs__item--full {
+      grid-column: auto;
+      justify-self: stretch;
+      width: auto;
+      text-align: left;
+      max-width: none;
+      margin: 0;
+    }
+
+    .product-tech-specs__label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.65rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(20, 56, 46, 0.62);
+    }
+
+    .product-tech-specs__value {
+      font-family: var(--font-h2--family);
+      font-size: 1.08rem;
+      line-height: 1.4;
+      color: #14382E;
+    }
   }
 
   /* Default column positions */

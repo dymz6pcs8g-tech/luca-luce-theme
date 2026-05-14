@@ -7,77 +7,58 @@
   ></script>
 {%- endif -%}
 
-{%- liquid
-  assign selected_product = closest.product
-  assign selected_variant_media = selected_product.selected_or_first_available_variant.featured_media
-  assign first_3d_model = selected_product.media | where: 'media_type', 'model' | first
+{% assign selected_product = closest.product %}
+{% assign selected_variant_media = selected_product.selected_or_first_available_variant.featured_media %}
+{% assign first_3d_model = selected_product.media | where: 'media_type', 'model' | first %}
 
-  if block.settings.hide_variants
-    assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src'
-  endif
+{% if block.settings.hide_variants %}
+  {% assign variant_images = product.images | where: 'attached_to_variant?', true | map: 'src' %}
+{% endif %}
 
-  if block.settings.slideshow_controls_style == 'thumbnails'
-    assign controls_on_media = false
-  else
-    assign controls_on_media = true
-  endif
+{% if block.settings.slideshow_controls_style == 'thumbnails' %}
+  {% assign controls_on_media = false %}
+{% else %}
+  {% assign controls_on_media = true %}
+{% endif %}
 
-  assign render_slideshow_controls = false
+{% assign render_slideshow_controls = false %}
 
-  if block.settings.media_presentation == 'carousel' or block.settings.slideshow_controls_style == block.settings.slideshow_mobile_controls_style
-    assign render_slideshow_controls = true
-  endif
+{% if block.settings.media_presentation == 'carousel' or block.settings.slideshow_controls_style == block.settings.slideshow_mobile_controls_style or block.settings.media_presentation == 'grid' %}
+  {% assign render_slideshow_controls = true %}
+{% endif %}
 
-  assign render_mobile_slideshow_controls = false
+{% assign render_mobile_slideshow_controls = false %}
 
-  if block.settings.slideshow_controls_style != block.settings.slideshow_mobile_controls_style
-    assign slideshow_controls_class = 'mobile:hidden'
+{% if block.settings.slideshow_controls_style != block.settings.slideshow_mobile_controls_style %}
+  {% assign slideshow_controls_class = 'mobile:hidden' %}
 
-    if block.settings.slideshow_mobile_controls_style != 'hint'
-      assign render_mobile_slideshow_controls = true
-    endif
-  endif
+  {% if block.settings.slideshow_mobile_controls_style != 'hint' %}
+    {% assign render_mobile_slideshow_controls = true %}
+  {% endif %}
+{% endif %}
 
-  assign slideshow_controls_style = block.settings.slideshow_controls_style
-  # Use a counter instead of dots when there are many images to avoid cropping/overflow.
-  if slideshow_controls_style == 'dots' and selected_product.media.size > 15
-    assign slideshow_controls_style = 'counter'
-  endif
+{% assign slideshow_controls_style = block.settings.slideshow_controls_style %}
 
-  assign render_slideshow_arrows = false
+{% if block.settings.media_presentation == 'grid' %}
+  {% assign slideshow_controls_style = 'thumbnails' %}
+{% endif %}
 
-  if selected_product.media.size <= 1
-    assign slideshow_class = 'product-media-gallery__slideshow--single-media slideshow--single-media'
-  else
-    assign slideshow_class = ''
+{% comment %} Use a counter instead of dots when there are many images to avoid cropping/overflow. {% endcomment %}
+{% if slideshow_controls_style == 'dots' and selected_product.media.size > 15 %}
+  {% assign slideshow_controls_style = 'counter' %}
+{% endif %}
 
-    if block.settings.media_presentation == 'carousel'
-      assign render_slideshow_arrows = true
-    endif
-  endif
+{% assign render_slideshow_arrows = false %}
 
-  if slideshow_controls_style == 'thumbnails'
-    assign pagination_position = block.settings.thumbnail_position
-  else
-    assign pagination_position = 'center'
-  endif
+{% if selected_product.media.size <= 1 %}
+  {% assign slideshow_class = 'product-media-gallery__slideshow--single-media slideshow--single-media' %}
+{% else %}
+  {% assign slideshow_class = '' %}
 
-  # correct discrepancy between position settings for thumbnails and other controls
-  if pagination_position == 'bottom'
-    assign pagination_position = 'center'
-  endif
-
-  assign icons_position = 'center'
-
-  # Put the icons on the opposite side of the pagination controls
-  if block.settings.slideshow_controls_position == 'on_media'
-    if pagination_position == 'left'
-      assign icons_position = 'right'
-    elsif pagination_position == 'right'
-      assign icons_position = 'left'
-    endif
-  endif
--%}
+  {% if block.settings.media_presentation == 'carousel' or block.settings.media_presentation == 'grid' %}
+    {% assign render_slideshow_arrows = true %}
+  {% endif %}
+{% endif %}
 
 {%- liquid
   assign sorted_media = '' | split: ','
@@ -596,6 +577,59 @@
   .dialog-zoomed-gallery .product-media-container--model .product-media__image {
     /* Make the height match the height of the model-viewer */
     height: 100vh;
+  }
+
+  @media screen and (min-width: 750px) {
+    .product-information__media media-gallery.media-gallery--grid slideshow-component {
+      display: block;
+    }
+
+    .product-information__media media-gallery.media-gallery--grid .media-gallery__grid {
+      display: none;
+    }
+
+    .product-information__media media-gallery.media-gallery--grid slideshow-controls[thumbnails] {
+      display: block;
+      margin-top: 1.25rem;
+    }
+
+    .product-information__media media-gallery.media-gallery--grid slideshow-controls[thumbnails] {
+      --thumbnail-width: 84px;
+      --slideshow-thumbnails-padding-inline: 0;
+      --slideshow-thumbnails-padding-block: 0.75rem;
+    }
+
+    .product-information__media media-gallery.media-gallery--grid slideshow-controls[thumbnails] .slideshow-controls__thumbnails {
+      gap: 0.85rem;
+      justify-content: center;
+    }
+
+    .product-information__media media-gallery.media-gallery--grid slideshow-controls[thumbnails] .slideshow-controls__thumbnail {
+      border: 1px solid rgba(20, 56, 46, 0.12);
+      opacity: 0.72;
+      transition: opacity 160ms ease, border-color 160ms ease, transform 160ms ease;
+    }
+
+    .product-information__media media-gallery.media-gallery--grid slideshow-controls[thumbnails] .slideshow-controls__thumbnail:hover {
+      opacity: 1;
+      transform: translateY(-1px);
+    }
+
+    .product-information__media media-gallery.media-gallery--grid slideshow-controls[thumbnails] .slideshow-controls__thumbnail[aria-selected='true'] {
+      opacity: 1;
+      border-color: rgba(20, 56, 46, 0.28);
+      box-shadow: 0 0 0 1px rgba(20, 56, 46, 0.08);
+    }
+
+    .product-information__media media-gallery.media-gallery--grid slideshow-controls[thumbnails] .slideshow-controls__thumbnail img {
+      border-radius: 10px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-information__media media-gallery.media-gallery--grid slideshow-controls[thumbnails] {
+      display: none;
+    }
   }
 {% endstylesheet %}
 
