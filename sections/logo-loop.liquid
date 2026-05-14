@@ -1,0 +1,246 @@
+{% comment %}
+  Logo Loop — Shopify Section (enkel/robust)
+  - Legg til logoer som blocks i Theme Editor
+  - Fart/retning/gap/høyde/hover-pause/fade
+  - Minimal <img> (ingen srcset for å unngå Liquid-feil under feilsøk)
+{% endcomment %}
+
+<section
+  id="logo-loop-{{ section.id }}"
+  class="logoloop {% if section.settings.fade_out %}logoloop--fade{% endif %} {% if section.settings.scale_on_hover %}logoloop--scale-hover{% endif %}"
+  aria-label="{{ section.settings.aria_label | escape }}"
+  style="
+    --logoloop-gap: {{ section.settings.gap | default: 32 }}px;
+    --logoloop-logoHeight: {{ section.settings.logo_height | default: 28 }}px;
+    {% if section.settings.fade_out and section.settings.fade_color != blank %}--logoloop-fadeColor: {{ section.settings.fade_color }};{% endif %}
+    width: {% if section.settings.width_type == 'custom' %}{{ section.settings.custom_width }}{% else %}100%{% endif %};
+    margin-inline: auto;
+  "
+  data-speed="{{ section.settings.speed | default: 120 }}"
+  data-direction="{{ section.settings.direction }}"
+  data-pause-on-hover="{{ section.settings.pause_on_hover }}"
+>
+  <div class="logoloop__track">
+    <ul class="logoloop__list" role="list">
+      {%- for block in section.blocks -%}
+        {%- assign img = block.settings.image -%}
+        <li class="logoloop__item" role="listitem" {{ block.shopify_attributes }}>
+          {%- if img != blank -%}
+            {%- if block.settings.link != blank -%}
+              <a class="logoloop__link" href="{{ block.settings.link }}" aria-label="{{ block.settings.alt | default: block.settings.title | default: 'logo link' }}" target="_blank" rel="noreferrer noopener">
+            {%- endif -%}
+            <img
+              src="{{ img | image_url: width: 400 }}"
+              alt="{{ block.settings.alt | escape }}"
+              style="height: var(--logoloop-logoHeight); width:auto; display:block;"
+              loading="lazy"
+              decoding="async"
+              draggable="false"
+            >
+            {%- if block.settings.link != blank -%}
+              </a>
+            {%- endif -%}
+          {%- else -%}
+            <span class="logoloop__node">{{ block.settings.fallback_text | escape }}</span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+    </ul>
+  </div>
+
+  <style>
+    /* ====== LogoLoop base ====== */
+    #logo-loop-{{ section.id }} { position: relative; overflow: hidden; }
+    #logo-loop-{{ section.id }} .logoloop__track { display: flex; will-change: transform; transform: translate3d(0,0,0); }
+    #logo-loop-{{ section.id }} .logoloop__list { display: inline-flex; align-items: center; gap: var(--logoloop-gap, 32px); padding: 0; margin: 0; list-style: none; flex-wrap: nowrap; }
+    #logo-loop-{{ section.id }} .logoloop__item { display: inline-flex; align-items: center; justify-content: center; height: var(--logoloop-logoHeight, 28px); }
+    #logo-loop-{{ section.id }} img,
+    #logo-loop-{{ section.id }} .logoloop__node { height: var(--logoloop-logoHeight, 28px); width: auto; display: block; line-height: 1; user-select: none; -webkit-user-drag: none; }
+    #logo-loop-{{ section.id }} .logoloop__link { display: inline-flex; align-items: center; height: 100%; }
+
+    /* Hover scale (valgfritt) */
+    {% if section.settings.scale_on_hover %}
+    #logo-loop-{{ section.id }} .logoloop__item { transition: transform .25s ease-out; }
+    #logo-loop-{{ section.id }}:hover .logoloop__item { transform: scale(1.03); }
+    {% endif %}
+
+    /* Fade mask (valgfritt) */
+    {% if section.settings.fade_out %}
+    #logo-loop-{{ section.id }}.logoloop--fade::before,
+    #logo-loop-{{ section.id }}.logoloop--fade::after {
+      content: ""; position: absolute; top: 0; bottom: 0; width: 6rem; pointer-events: none; z-index: 1;
+    }
+    #logo-loop-{{ section.id }}.logoloop--fade::before {
+      left: 0; background: linear-gradient(to right, var(--logoloop-fadeColor, rgba(255,255,255,1)) 0%, transparent 100%);
+    }
+    #logo-loop-{{ section.id }}.logoloop--fade::after {
+      right: 0; background: linear-gradient(to left, var(--logoloop-fadeColor, rgba(255,255,255,1)) 0%, transparent 100%);
+    }
+    {% endif %}
+  </style>
+
+  <script>
+  (function() {
+    const root = document.getElementById('logo-loop-{{ section.id }}');
+    if (!root) return;
+
+    const track = root.querySelector('.logoloop__track');
+    const firstList = root.querySelector('.logoloop__list');
+
+    const SPEED = parseFloat(root.dataset.speed || 120); // px/s
+    const direction = (root.dataset.direction || 'left').toLowerCase(); // 'left' | 'right'
+    const PAUSE_ON_HOVER = root.dataset.pauseOnHover === 'true';
+
+    const ANIMATION_CONFIG = { SMOOTH_TAU: 0.25, MIN_COPIES: 2, COPY_HEADROOM: 2 };
+
+    let seqWidth = 0;
+    let offset = 0;
+    let velocity = 0;
+    let raf = null;
+    let lastT = null;
+    let isHovered = false;
+
+    const targetVelocity = (direction === 'left' ? 1 : -1) * Math.abs(SPEED);
+
+    function ensureCopies() {
+      if (!firstList) return;
+      const containerWidth = root.clientWidth || 0;
+      seqWidth = Math.ceil(firstList.getBoundingClientRect().width) || 0;
+      if (seqWidth <= 0) return;
+
+      const needed = Math.max(
+        ANIMATION_CONFIG.MIN_COPIES,
+        Math.ceil(containerWidth / seqWidth) + ANIMATION_CONFIG.COPY_HEADROOM
+      );
+
+      const current = track.querySelectorAll('.logoloop__list').length;
+      if (current < needed) {
+        for (let i = current; i < needed; i++) {
+          const clone = firstList.cloneNode(true);
+          clone.setAttribute('aria-hidden', 'true');
+          track.appendChild(clone);
+        }
+      } else if (current > needed) {
+        const lists = Array.from(track.querySelectorAll('.logoloop__list'));
+        for (let i = lists.length - 1; i >= needed; i--) lists[i].remove();
+      }
+
+      offset = ((offset % seqWidth) + seqWidth) % seqWidth;
+      track.style.transform = 'translate3d(' + (-offset) + 'px,0,0)';
+    }
+
+    function onImagesReady(cb) {
+      const imgs = firstList ? firstList.querySelectorAll('img') : [];
+      if (!imgs.length) { cb(); return; }
+      let left = imgs.length;
+      const done = () => { if (--left <= 0) cb(); };
+      imgs.forEach(img => {
+        if (img.complete) return done();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      });
+    }
+
+    function attachResizeObserver() {
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => ensureCopies());
+        ro.observe(root);
+        ro.observe(firstList);
+      } else {
+        window.addEventListener('resize', ensureCopies);
+      }
+    }
+
+    function animate(t) {
+      if (lastT == null) lastT = t;
+      const dt = Math.max(0, (t - lastT) / 1000);
+      lastT = t;
+
+      const goal = (PAUSE_ON_HOVER && isHovered) ? 0 : targetVelocity;
+      const easing = 1 - Math.exp(-dt / ANIMATION_CONFIG.SMOOTH_TAU);
+      velocity += (goal - velocity) * easing;
+
+      if (seqWidth > 0) {
+        offset = ((offset + velocity * dt) % seqWidth + seqWidth) % seqWidth;
+        track.style.transform = 'translate3d(' + (-offset) + 'px,0,0)';
+      }
+
+      raf = requestAnimationFrame(animate);
+    }
+
+    if (PAUSE_ON_HOVER) {
+      root.addEventListener('mouseenter', () => { isHovered = true; });
+      root.addEventListener('mouseleave', () => { isHovered = false; });
+    }
+
+    onImagesReady(() => {
+      ensureCopies();
+      attachResizeObserver();
+      raf = requestAnimationFrame(animate);
+    });
+
+    document.addEventListener('shopify:section:unload', function(e) {
+      if (e.detail && e.detail.sectionId === '{{ section.id }}') { if (raf) cancelAnimationFrame(raf); }
+    });
+    document.addEventListener('shopify:block:select', function(e) {
+      if (e.detail && e.detail.sectionId === '{{ section.id }}') ensureCopies();
+    });
+    document.addEventListener('shopify:block:deselect', function(e) {
+      if (e.detail && e.detail.sectionId === '{{ section.id }}') ensureCopies();
+    });
+    document.addEventListener('shopify:section:load', function(e) {
+      if (e.detail && e.detail.sectionId === '{{ section.id }}') ensureCopies();
+    });
+  })();
+  </script>
+</section>
+
+{% schema %}
+{
+  "name": "Logo Loop (marquee)",
+  "enabled_on": { "templates": ["*"], "groups": ["*"] },
+  "settings": [
+    { "type": "radio", "id": "width_type", "label": "Bredde", "default": "full",
+      "options": [
+        { "value": "full", "label": "100% bredde" },
+        { "value": "custom", "label": "Egendefinert" }
+      ]
+    },
+    { "type": "text", "id": "custom_width", "label": "Egendefinert bredde (f.eks. 1200px eller 90%)", "default": "1200px" },
+    { "type": "range", "id": "logo_height", "label": "Logohøyde (px)", "min": 16, "max": 120, "step": 2, "default": 28 },
+    { "type": "range", "id": "gap", "label": "Avstand mellom logoer (px)", "min": 8, "max": 120, "step": 2, "default": 32 },
+    { "type": "range", "id": "speed", "label": "Hastighet (px/sek)", "min": 20, "max": 600, "step": 10, "default": 120 },
+    { "type": "select", "id": "direction", "label": "Retning", "default": "left",
+      "options": [ { "value": "left", "label": "Venstre" }, { "value": "right", "label": "Høyre" } ]
+    },
+    { "type": "checkbox", "id": "pause_on_hover", "label": "Pause ved hover", "default": true },
+    { "type": "checkbox", "id": "scale_on_hover", "label": "Liten skalering ved hover", "default": false },
+    { "type": "checkbox", "id": "fade_out", "label": "Fade i sidene", "default": false },
+    { "type": "color", "id": "fade_color", "label": "Fade-farge", "default": "#ffffff" },
+    { "type": "text", "id": "aria_label", "label": "ARIA label", "default": "Partner logos" }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "Logo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Logo" },
+        { "type": "text", "id": "title", "label": "Tittel (tooltip)" },
+        { "type": "text", "id": "alt", "label": "Alt-tekst" },
+        { "type": "url", "id": "link", "label": "Lenke (valgfritt)" },
+        { "type": "text", "id": "fallback_text", "label": "Fallback-tekst (vises hvis bilde mangler)" },
+        { "type": "number", "id": "intrinsic_width", "label": "Intrinsic width (valgfritt)" },
+        { "type": "number", "id": "intrinsic_height", "label": "Intrinsic height (valgfritt)" }
+      ]
+    }
+  ],
+  "max_blocks": 50,
+  "presets": [
+    {
+      "name": "Logo Loop (marquee)",
+      "category": "Image",
+      "blocks": [ { "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" } ]
+    }
+  ]
+}
+{% endschema %}

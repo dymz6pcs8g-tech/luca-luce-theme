@@ -1,0 +1,884 @@
+{% doc %}
+  @prompt
+    Create an interactive vertical timeline section with a vertical line in the center and dots placed along the line that follow the scrolling. As the user scrolls, each point is highlighted one at a time, with only the current point visible while the previous one fades out and the next one fades in from the left or right side. The text for each point should fade in from the sides when active and fade out when inactive. Each point must support adding a large, square-shaped image that loads correctly, with adjustable size and proper image container settings to keep the aspect ratio. The size of the items should be adjustable. Make sure the image source is fully supported and optimized to load at the right size and resolution. Make it easy to add or remove timeline points in the editor. The line should stay centered through the dots, follow the scrolling, and the animations should work smoothly as the user scrolls down the page, make the line follow the scrolling
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-timeline-container-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding: {{ block.settings.section_padding }}px 20px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-timeline-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ai-timeline-line-{{ ai_gen_id }} {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: {{ block.settings.line_width }}px;
+    background-color: {{ block.settings.line_inactive_color }};
+    transform: translateX(-50%);
+    z-index: 1;
+    height: 100%;
+  }
+
+  .ai-timeline-line-progress-{{ ai_gen_id }} {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: {{ block.settings.line_width }}px;
+    background-color: {{ block.settings.line_active_color }};
+    transform: translateX(-50%);
+    z-index: 2;
+    height: 0%;
+    transition: height 0.3s ease;
+  }
+
+  .ai-timeline-item-{{ ai_gen_id }} {
+    position: relative;
+    margin-bottom: {{ block.settings.item_spacing }}px;
+    min-height: {{ block.settings.item_size }}px;
+    display: flex;
+    align-items: center;
+  }
+
+  .ai-timeline-item-{{ ai_gen_id }}:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-timeline-dot-{{ ai_gen_id }} {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: {{ block.settings.dot_size }}px;
+    height: {{ block.settings.dot_size }}px;
+    background-color: {{ block.settings.dot_inactive_color }};
+    border: {{ block.settings.dot_border_width }}px solid {{ block.settings.dot_border_color }};
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    transition: all 0.4s ease;
+  }
+
+  .ai-timeline-dot-{{ ai_gen_id }}.active {
+    background-color: {{ block.settings.dot_active_color }};
+    border-color: {{ block.settings.dot_active_color }};
+    transform: translate(-50%, -50%) scale(1.3);
+    box-shadow: 0 0 20px rgba({{ block.settings.dot_active_color | color_extract: 'red' }}, {{ block.settings.dot_active_color | color_extract: 'green' }}, {{ block.settings.dot_active_color | color_extract: 'blue' }}, 0.4);
+  }
+
+  .ai-timeline-dot-{{ ai_gen_id }}.passed {
+    background-color: {{ block.settings.dot_active_color }};
+    border-color: {{ block.settings.dot_active_color }};
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+
+  .ai-timeline-content-{{ ai_gen_id }} {
+    position: relative;
+    width: calc(50% - {{ block.settings.dot_size | divided_by: 2 }}px - 40px);
+    opacity: 0;
+    transform: translateX(-50px);
+    transition: all 0.6s ease;
+  }
+
+  .ai-timeline-content-{{ ai_gen_id }}.left {
+    margin-right: auto;
+    text-align: right;
+  }
+
+  .ai-timeline-content-{{ ai_gen_id }}.right {
+    margin-left: auto;
+    text-align: left;
+    transform: translateX(50px);
+  }
+
+  .ai-timeline-content-{{ ai_gen_id }}.active {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .ai-timeline-content-{{ ai_gen_id }}.passed {
+    opacity: 0.6;
+    transform: translateX(0);
+  }
+
+  .ai-timeline-image-{{ ai_gen_id }} {
+    width: {{ block.settings.image_size }}px;
+    height: {{ block.settings.image_size }}px;
+    margin-bottom: 16px;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    overflow: hidden;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-timeline-content-{{ ai_gen_id }}.left .ai-timeline-image-{{ ai_gen_id }} {
+    margin-left: auto;
+  }
+
+  .ai-timeline-content-{{ ai_gen_id }}.right .ai-timeline-image-{{ ai_gen_id }} {
+    margin-right: auto;
+  }
+
+  .ai-timeline-image-{{ ai_gen_id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-timeline-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-timeline-image-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-timeline-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0 0 12px 0;
+    font-weight: 600;
+  }
+
+  .ai-timeline-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.description_color }};
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .ai-timeline-date-{{ ai_gen_id }} {
+    font-size: {{ block.settings.date_size }}px;
+    color: {{ block.settings.date_color }};
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-timeline-line-{{ ai_gen_id }},
+    .ai-timeline-line-progress-{{ ai_gen_id }} {
+      left: 30px;
+    }
+
+    .ai-timeline-dot-{{ ai_gen_id }} {
+      left: 30px;
+    }
+
+    .ai-timeline-content-{{ ai_gen_id }} {
+      width: calc(100% - 80px);
+      margin-left: 80px !important;
+      margin-right: 0 !important;
+      text-align: left !important;
+      transform: translateX(50px);
+    }
+
+    .ai-timeline-content-{{ ai_gen_id }}.active {
+      transform: translateX(0);
+    }
+
+    .ai-timeline-content-{{ ai_gen_id }}.passed {
+      transform: translateX(0);
+    }
+
+    .ai-timeline-image-{{ ai_gen_id }} {
+      margin-left: 0 !important;
+      margin-right: auto !important;
+    }
+  }
+{% endstyle %}
+
+<scroll-timeline-{{ ai_gen_id }}
+  class="ai-timeline-container-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-timeline-wrapper-{{ ai_gen_id }}">
+    <div class="ai-timeline-line-{{ ai_gen_id }}"></div>
+    <div class="ai-timeline-line-progress-{{ ai_gen_id }}"></div>
+    
+    {% for i in (1..10) %}
+      {% liquid
+        assign title_key = 'item_' | append: i | append: '_title'
+        assign description_key = 'item_' | append: i | append: '_description'
+        assign date_key = 'item_' | append: i | append: '_date'
+        assign image_key = 'item_' | append: i | append: '_image'
+        assign enabled_key = 'item_' | append: i | append: '_enabled'
+        
+        assign title = block.settings[title_key]
+        assign description = block.settings[description_key]
+        assign date = block.settings[date_key]
+        assign image = block.settings[image_key]
+        assign enabled = block.settings[enabled_key]
+        
+        assign is_even = i | modulo: 2
+      %}
+      
+      {% if enabled %}
+        <div 
+          class="ai-timeline-item-{{ ai_gen_id }}"
+          data-timeline-item="{{ i }}"
+        >
+          <div class="ai-timeline-dot-{{ ai_gen_id }}"></div>
+          <div class="ai-timeline-content-{{ ai_gen_id }} {% if is_even == 0 %}left{% else %}right{% endif %}">
+            {% if image %}
+              <div class="ai-timeline-image-{{ ai_gen_id }}">
+                <img
+                  src="{{ image | image_url: width: block.settings.image_size, height: block.settings.image_size, crop: 'center' }}"
+                  alt="{{ image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image_size }}"
+                  height="{{ block.settings.image_size }}"
+                >
+              </div>
+            {% else %}
+              <div class="ai-timeline-image-{{ ai_gen_id }}">
+                <div class="ai-timeline-image-placeholder-{{ ai_gen_id }}">
+                  {{ 'image' | placeholder_svg_tag }}
+                </div>
+              </div>
+            {% endif %}
+            
+            {% if date != blank %}
+              <div class="ai-timeline-date-{{ ai_gen_id }}">{{ date }}</div>
+            {% endif %}
+            
+            {% if title != blank %}
+              <h3 class="ai-timeline-title-{{ ai_gen_id }}">{{ title }}</h3>
+            {% endif %}
+            
+            {% if description != blank %}
+              <div class="ai-timeline-description-{{ ai_gen_id }}">{{ description }}</div>
+            {% endif %}
+          </div>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</scroll-timeline-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class ScrollTimeline{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.items = [];
+        this.currentActiveIndex = -1;
+        this.progressLine = null;
+        this.timelineWrapper = null;
+      }
+
+      connectedCallback() {
+        this.items = Array.from(this.querySelectorAll('.ai-timeline-item-{{ ai_gen_id }}'));
+        this.progressLine = this.querySelector('.ai-timeline-line-progress-{{ ai_gen_id }}');
+        this.timelineWrapper = this.querySelector('.ai-timeline-wrapper-{{ ai_gen_id }}');
+        this.setupScrollListener();
+        this.checkVisibility();
+      }
+
+      setupScrollListener() {
+        let ticking = false;
+        
+        const handleScroll = () => {
+          if (!ticking) {
+            requestAnimationFrame(() => {
+              this.checkVisibility();
+              this.updateProgressLine();
+              ticking = false;
+            });
+            ticking = true;
+          }
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('resize', handleScroll, { passive: true });
+      }
+
+      checkVisibility() {
+        const windowHeight = window.innerHeight;
+        const scrollTop = window.pageYOffset;
+        const triggerPoint = windowHeight * 0.6;
+
+        let newActiveIndex = -1;
+
+        this.items.forEach((item, index) => {
+          const rect = item.getBoundingClientRect();
+          const itemTop = rect.top + scrollTop;
+          const itemCenter = itemTop + (rect.height / 2);
+
+          if (scrollTop + triggerPoint >= itemCenter) {
+            newActiveIndex = index;
+          }
+        });
+
+        if (newActiveIndex !== this.currentActiveIndex) {
+          this.updateActiveItem(newActiveIndex);
+          this.currentActiveIndex = newActiveIndex;
+        }
+      }
+
+      updateActiveItem(activeIndex) {
+        this.items.forEach((item, index) => {
+          const dot = item.querySelector('.ai-timeline-dot-{{ ai_gen_id }}');
+          const content = item.querySelector('.ai-timeline-content-{{ ai_gen_id }}');
+
+          dot.classList.remove('active', 'passed');
+          content.classList.remove('active', 'passed');
+
+          if (index === activeIndex) {
+            dot.classList.add('active');
+            content.classList.add('active');
+          } else if (index < activeIndex) {
+            dot.classList.add('passed');
+            content.classList.add('passed');
+          }
+        });
+      }
+
+      updateProgressLine() {
+        if (!this.progressLine || !this.timelineWrapper || this.items.length === 0) return;
+
+        const wrapperRect = this.timelineWrapper.getBoundingClientRect();
+        const wrapperTop = wrapperRect.top + window.pageYOffset;
+        const wrapperHeight = wrapperRect.height;
+        
+        const viewportTop = window.pageYOffset;
+        const viewportBottom = viewportTop + window.innerHeight;
+        const viewportCenter = viewportTop + (window.innerHeight * 0.6);
+
+        let progressHeight = 0;
+
+        if (viewportCenter > wrapperTop) {
+          const scrollProgress = Math.min(viewportCenter - wrapperTop, wrapperHeight);
+          progressHeight = (scrollProgress / wrapperHeight) * 100;
+          progressHeight = Math.max(0, Math.min(100, progressHeight));
+        }
+
+        this.progressLine.style.height = progressHeight + '%';
+      }
+    }
+
+    customElements.define('scroll-timeline-{{ ai_gen_id }}', ScrollTimeline{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Interactive Timeline",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "item_spacing",
+      "min": 50,
+      "max": 200,
+      "step": 10,
+      "unit": "px",
+      "label": "Item spacing",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "item_size",
+      "min": 200,
+      "max": 500,
+      "step": 20,
+      "unit": "px",
+      "label": "Minimum item height",
+      "default": 300
+    },
+    {
+      "type": "header",
+      "content": "Timeline Line"
+    },
+    {
+      "type": "range",
+      "id": "line_width",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "label": "Line width",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "line_inactive_color",
+      "label": "Inactive line color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "line_active_color",
+      "label": "Active line color",
+      "default": "#000f9f"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Dots"
+    },
+    {
+      "type": "range",
+      "id": "dot_size",
+      "min": 12,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Dot size",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "dot_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Dot border width",
+      "default": 2
+    },
+    {
+      "type": "color",
+      "id": "dot_inactive_color",
+      "label": "Inactive dot color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "dot_active_color",
+      "label": "Active dot color",
+      "default": "#000f9f"
+    },
+    {
+      "type": "color",
+      "id": "dot_border_color",
+      "label": "Dot border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "header",
+      "content": "Images"
+    },
+    {
+      "type": "range",
+      "id": "image_size",
+      "min": 100,
+      "max": 300,
+      "step": 10,
+      "unit": "px",
+      "label": "Image size",
+      "default": 200
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 8
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "date_color",
+      "label": "Date color",
+      "default": "#999999"
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "date_size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Date size",
+      "default": 14
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_1_enabled",
+      "label": "Enable item 1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "item_1_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_1_title",
+      "label": "Title",
+      "default": "First Milestone"
+    },
+    {
+      "type": "textarea",
+      "id": "item_1_description",
+      "label": "Description",
+      "default": "This is the first milestone in our timeline."
+    },
+    {
+      "type": "image_picker",
+      "id": "item_1_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_2_enabled",
+      "label": "Enable item 2",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "item_2_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_2_title",
+      "label": "Title",
+      "default": "Second Milestone"
+    },
+    {
+      "type": "textarea",
+      "id": "item_2_description",
+      "label": "Description",
+      "default": "This is the second milestone in our timeline."
+    },
+    {
+      "type": "image_picker",
+      "id": "item_2_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_3_enabled",
+      "label": "Enable item 3",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "item_3_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_3_title",
+      "label": "Title",
+      "default": "Third Milestone"
+    },
+    {
+      "type": "textarea",
+      "id": "item_3_description",
+      "label": "Description",
+      "default": "This is the third milestone in our timeline."
+    },
+    {
+      "type": "image_picker",
+      "id": "item_3_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_4_enabled",
+      "label": "Enable item 4",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_4_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_4_title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "item_4_description",
+      "label": "Description"
+    },
+    {
+      "type": "image_picker",
+      "id": "item_4_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_5_enabled",
+      "label": "Enable item 5",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_5_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_5_title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "item_5_description",
+      "label": "Description"
+    },
+    {
+      "type": "image_picker",
+      "id": "item_5_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 6"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_6_enabled",
+      "label": "Enable item 6",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_6_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_6_title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "item_6_description",
+      "label": "Description"
+    },
+    {
+      "type": "image_picker",
+      "id": "item_6_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 7"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_7_enabled",
+      "label": "Enable item 7",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_7_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_7_title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "item_7_description",
+      "label": "Description"
+    },
+    {
+      "type": "image_picker",
+      "id": "item_7_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 8"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_8_enabled",
+      "label": "Enable item 8",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_8_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_8_title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "item_8_description",
+      "label": "Description"
+    },
+    {
+      "type": "image_picker",
+      "id": "item_8_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 9"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_9_enabled",
+      "label": "Enable item 9",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_9_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_9_title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "item_9_description",
+      "label": "Description"
+    },
+    {
+      "type": "image_picker",
+      "id": "item_9_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Timeline Item 10"
+    },
+    {
+      "type": "checkbox",
+      "id": "item_10_enabled",
+      "label": "Enable item 10",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "item_10_date",
+      "label": "Date"
+    },
+    {
+      "type": "text",
+      "id": "item_10_title",
+      "label": "Title"
+    },
+    {
+      "type": "textarea",
+      "id": "item_10_description",
+      "label": "Description"
+    },
+    {
+      "type": "image_picker",
+      "id": "item_10_image",
+      "label": "Image"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Interactive Timeline"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,853 @@
+{% doc %}
+  @prompt
+    a heading that moves while you scroll and is transparent like glass which says designed in oslo, make it look more 3d with a transparent background and make it rotate with scrolling down, Make the text look like glass and not in a container, make the text look 3d with a really round texture, like glass bubbles, place it on the top right
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-glass-bubble-container-{{ ai_gen_id }} {
+    position: fixed;
+    top: {{ block.settings.top_offset }}px;
+    right: {{ block.settings.right_offset }}px;
+    z-index: {{ block.settings.z_index }};
+    overflow: visible;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+    background: transparent;
+    perspective: 1200px;
+    pointer-events: none;width: auto;
+    height: auto;
+  }
+
+  .ai-glass-bubble-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.font_size }}px;
+    font-weight: {{ block.settings.font_weight }};
+    text-transform: {{ block.settings.text_transform }};
+    letter-spacing: {{ block.settings.letter_spacing }}px;
+    text-align: right;
+    transition: transform 0.1s ease-out;
+    will-change: transform;
+    transform-style: preserve-3d;
+    position: relative;
+    margin: 0;
+    white-space: nowrap;
+    background: radial-gradient(
+      ellipse at center,
+      {{ block.settings.bubble_center_color }} 0%,
+      {{ block.settings.bubble_mid_color }} 30%,
+      {{ block.settings.bubble_edge_color }} 70%,
+      {{ block.settings.bubble_rim_color }} 100%
+    );
+    background-size: 100% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: 
+      drop-shadow({{ block.settings.shadow_x }}px {{ block.settings.shadow_y }}px {{ block.settings.shadow_blur }}px {{ block.settings.shadow_color }})
+      drop-shadow(0 0 {{ block.settings.inner_glow }}px {{ block.settings.inner_glow_color }})
+      drop-shadow(0 0 {{ block.settings.outer_glow }}px {{ block.settings.outer_glow_color }});
+  }
+
+  .ai-glass-bubble-text-{{ ai_gen_id }}::before {
+    content: '{{ block.settings.heading_text }}';
+    position: absolute;
+    top: 0;
+    left: 0;
+    background: radial-gradient(
+      ellipse at {{ block.settings.highlight_x }}% {{ block.settings.highlight_y }}%,
+      rgba(255, 255, 255, {{ block.settings.highlight_intensity }}) 0%,
+      rgba(255, 255, 255, {{ block.settings.highlight_mid }}) 20%,
+      rgba(255, 255, 255, 0) 50%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    z-index: 2;
+    animation: ai-bubble-shimmer-{{ ai_gen_id }} {{ block.settings.shimmer_duration }}s ease-in-out infinite;
+  }
+
+  .ai-glass-bubble-text-{{ ai_gen_id }}::after {
+    content: '{{ block.settings.heading_text }}';
+    position: absolute;
+    top: {{ block.settings.depth_offset }}px;
+    left: {{ block.settings.depth_offset }}px;
+    background: radial-gradient(
+      ellipse at center,
+      {{ block.settings.depth_center }} 0%,
+      {{ block.settings.depth_edge }} 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    z-index: -1;
+    transform: translateZ(-{{ block.settings.depth_distance }}px) scale({{ block.settings.depth_scale }});
+    opacity: {{ block.settings.depth_opacity }};
+    filter: blur({{ block.settings.depth_blur }}px);
+  }
+
+  .ai-glass-bubble-text-{{ ai_gen_id }} .ai-bubble-layer-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .ai-glass-bubble-text-{{ ai_gen_id }} .ai-bubble-layer-1-{{ ai_gen_id }} {
+    background: radial-gradient(
+      ellipse at {{ block.settings.bubble_1_x }}% {{ block.settings.bubble_1_y }}%,
+      rgba(255, 255, 255, {{ block.settings.bubble_1_opacity }}) 0%,
+      rgba(255, 255, 255, 0) {{ block.settings.bubble_1_size }}%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ai-bubble-float-1-{{ ai_gen_id }} {{ block.settings.bubble_1_duration }}s ease-in-out infinite;
+  }
+
+  .ai-glass-bubble-text-{{ ai_gen_id }} .ai-bubble-layer-2-{{ ai_gen_id }} {
+    background: radial-gradient(
+      ellipse at {{ block.settings.bubble_2_x }}% {{ block.settings.bubble_2_y }}%,
+      rgba(255, 255, 255, {{ block.settings.bubble_2_opacity }}) 0%,
+      rgba(255, 255, 255, 0) {{ block.settings.bubble_2_size }}%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ai-bubble-float-2-{{ ai_gen_id }} {{ block.settings.bubble_2_duration }}s ease-in-out infinite reverse;
+  }
+
+  .ai-glass-bubble-text-{{ ai_gen_id }} .ai-bubble-layer-3-{{ ai_gen_id }} {
+    background: radial-gradient(
+      ellipse at {{ block.settings.bubble_3_x }}% {{ block.settings.bubble_3_y }}%,
+      rgba(255, 255, 255, {{ block.settings.bubble_3_opacity }}) 0%,
+      rgba(255, 255, 255, 0) {{ block.settings.bubble_3_size }}%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ai-bubble-float-3-{{ ai_gen_id }} {{ block.settings.bubble_3_duration }}s ease-in-out infinite;
+  }
+
+  @keyframes ai-bubble-shimmer-{{ ai_gen_id }} {
+    0%, 100% {
+      opacity: {{ block.settings.shimmer_min }};
+      transform: scale(1);
+    }
+    50% {
+      opacity: {{ block.settings.shimmer_max }};
+      transform: scale({{ block.settings.shimmer_scale }});
+    }
+  }
+
+  @keyframes ai-bubble-float-1-{{ ai_gen_id }} {
+    0%, 100% {
+      transform: translateY(0px) scale(1);
+      opacity: {{ block.settings.bubble_1_opacity }};
+    }
+    50% {
+      transform: translateY(-3px) scale(1.1);
+      opacity: {{ block.settings.bubble_1_opacity | times: 1.3 }};
+    }
+  }
+
+  @keyframes ai-bubble-float-2-{{ ai_gen_id }} {
+    0%, 100% {
+      transform: translateX(0px) scale(1);
+      opacity: {{ block.settings.bubble_2_opacity }};
+    }
+    50% {
+      transform: translateX(2px) scale(0.9);
+      opacity: {{ block.settings.bubble_2_opacity | times: 1.5 }};
+    }
+  }
+
+  @keyframes ai-bubble-float-3-{{ ai_gen_id }} {
+    0%, 100% {
+      transform: rotate(0deg) scale(1);
+      opacity: {{ block.settings.bubble_3_opacity }};
+    }
+    50% {
+      transform: rotate(1deg) scale(1.05);
+      opacity: {{ block.settings.bubble_3_opacity | times: 1.2 }};
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-glass-bubble-container-{{ ai_gen_id }} {
+      top: {{ block.settings.mobile_top_offset }}px;
+      right: {{ block.settings.mobile_right_offset }}px;
+    }
+    
+    .ai-glass-bubble-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.mobile_font_size }}px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .ai-glass-bubble-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.mobile_font_size | times: 0.8 }}px;
+    }
+  }
+{% endstyle %}
+
+<glass-bubble-text-{{ ai_gen_id }}
+  class="ai-glass-bubble-container-{{ ai_gen_id }}"
+  data-rotation-x-intensity="{{ block.settings.rotation_x_intensity }}"
+  data-rotation-y-intensity="{{ block.settings.rotation_y_intensity }}"
+  data-rotation-z-intensity="{{ block.settings.rotation_z_intensity }}"
+  data-movement-intensity="{{ block.settings.movement_intensity }}"
+  {{ block.shopify_attributes }}
+>
+  <h2 class="ai-glass-bubble-text-{{ ai_gen_id }}">
+    {{ block.settings.heading_text }}<span class="ai-bubble-layer-{{ ai_gen_id }} ai-bubble-layer-1-{{ ai_gen_id }}">{{ block.settings.heading_text }}</span>
+    <span class="ai-bubble-layer-{{ ai_gen_id }} ai-bubble-layer-2-{{ ai_gen_id }}">{{ block.settings.heading_text }}</span>
+    <span class="ai-bubble-layer-{{ ai_gen_id }} ai-bubble-layer-3-{{ ai_gen_id }}">{{ block.settings.heading_text }}</span>
+  </h2></glass-bubble-text-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class GlassBubbleText{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.heading = null;
+        this.rotationXIntensity = 0;
+        this.rotationYIntensity = 0;
+        this.rotationZIntensity = 0;
+        this.movementIntensity = 0;
+        this.lastScrollY = 0;
+        this.ticking = false;
+      }
+
+      connectedCallback() {
+        this.heading = this.querySelector('.ai-glass-bubble-text-{{ ai_gen_id }}');
+        this.rotationXIntensity = parseFloat(this.dataset.rotationXIntensity) || 0.3;
+        this.rotationYIntensity = parseFloat(this.dataset.rotationYIntensity) || 0.2;
+        this.rotationZIntensity = parseFloat(this.dataset.rotationZIntensity) || 0.5;
+        this.movementIntensity = parseFloat(this.dataset.movementIntensity) || 0.3;
+        
+        this.setupScrollListener();
+      }
+
+      disconnectedCallback() {
+        window.removeEventListener('scroll', this.handleScroll.bind(this));
+      }
+
+      setupScrollListener() {
+        this.handleScroll = this.handleScroll.bind(this);
+        window.addEventListener('scroll', this.handleScroll, { passive: true });
+        this.updateTextPosition();
+      }
+
+      handleScroll() {
+        this.lastScrollY = window.scrollY;
+        if (!this.ticking) {
+          requestAnimationFrame(() => {
+            this.updateTextPosition();
+            this.ticking = false;
+          });
+          this.ticking = true;
+        }
+      }
+
+      updateTextPosition() {
+        if (!this.heading) return;
+
+        const scrollProgress = this.lastScrollY * 0.1;
+        const translateX = Math.sin(scrollProgress * 0.008) * this.movementIntensity * 8;
+        const translateY = scrollProgress * this.movementIntensity * 0.02;
+        const translateZ = Math.sin(scrollProgress * 0.01) * 30;
+        
+        const rotateX = Math.sin(scrollProgress * 0.005) * this.rotationXIntensity * 8;
+        const rotateY = scrollProgress * this.rotationYIntensity * 0.1 + Math.cos(scrollProgress * 0.008) * 3;
+        const rotateZ = scrollProgress * this.rotationZIntensity * 0.05;
+        
+        const scale = 1 + Math.sin(scrollProgress * 0.003) * 0.05;
+        
+        this.heading.style.transform = `
+          translate3d(${translateX}px, ${translateY}px, ${translateZ}px) 
+          rotateX(${rotateX}deg) 
+          rotateY(${rotateY}deg) 
+          rotateZ(${rotateZ}deg)
+          scale(${scale})
+        `;
+      }
+    }
+
+    customElements.define('glass-bubble-text-{{ ai_gen_id }}', GlassBubbleText{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "3D Glass Bubble Text",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "heading_text",
+      "label": "Heading text",
+      "default": "Designed in Oslo"
+    },
+    {
+      "type": "header",
+      "content": "Position"
+    },
+    {
+      "type": "range",
+      "id": "top_offset",
+      "min": 0,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "label": "Top offset",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "right_offset",
+      "min": 0,
+      "max": 200,
+      "step": 5,
+      "unit": "px",
+      "label": "Right offset",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "z_index",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "label": "Z-index",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "mobile_top_offset",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Mobile top offset",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "mobile_right_offset",
+      "min": 0,
+      "max": 150,
+      "step": 5,
+      "unit": "px",
+      "label": "Mobile right offset",
+      "default": 15
+    },
+    {
+      "type": "header",
+      "content": "3D Animation"
+    },
+    {
+      "type": "range",
+      "id": "rotation_x_intensity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "X-axis rotation intensity",
+      "default": 0.4
+    },
+    {
+      "type": "range",
+      "id": "rotation_y_intensity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Y-axis rotation intensity",
+      "default": 0.3
+    },
+    {
+      "type": "range",
+      "id": "rotation_z_intensity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Z-axis rotation intensity",
+      "default": 0.2
+    },
+    {
+      "type": "range",
+      "id": "movement_intensity",
+      "min": 0,
+      "max": 2,
+      "step": 0.1,
+      "label": "Movement intensity",
+      "default": 0.5
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "min": 20,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Font size",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "min": 16,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Mobile font size",
+      "default": 28
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font weight",
+      "options": [
+        {"value": "300", "label": "Light"},
+        {"value": "400", "label": "Normal"},
+        {"value": "500", "label": "Medium"},
+        {"value": "600", "label": "Semi Bold"},
+        {"value": "700", "label": "Bold"},
+        {"value": "800", "label": "Extra Bold"},
+        {"value": "900", "label": "Black"}
+      ],
+      "default": "800"
+    },
+    {
+      "type": "select",
+      "id": "text_transform",
+      "label": "Text transform",
+      "options": [
+        {"value": "none", "label": "None"},
+        {"value": "uppercase", "label": "Uppercase"},
+        {"value": "lowercase", "label": "Lowercase"},
+        {"value": "capitalize", "label": "Capitalize"}
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "letter_spacing",
+      "min": 0,
+      "max": 10,
+      "step": 0.5,
+      "unit": "px",
+      "label": "Letter spacing",
+      "default": 2
+    },
+    {
+      "type": "header",
+      "content": "Bubble Glass Colors"
+    },
+    {
+      "type": "color",
+      "id": "bubble_center_color",
+      "label": "Bubble center",
+      "default": "rgba(255, 255, 255, 0.9)"
+    },
+    {
+      "type": "color",
+      "id": "bubble_mid_color",
+      "label": "Bubble middle",
+      "default": "rgba(200, 230, 255, 0.7)"
+    },
+    {
+      "type": "color",
+      "id": "bubble_edge_color",
+      "label": "Bubble edge",
+      "default": "rgba(150, 200, 255, 0.5)"
+    },
+    {
+      "type": "color",
+      "id": "bubble_rim_color",
+      "label": "Bubble rim",
+      "default": "rgba(100, 150, 255, 0.3)"
+    },
+    {
+      "type": "header",
+      "content": "Highlight Effect"
+    },
+    {
+      "type": "range",
+      "id": "highlight_x",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Highlight X position",
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "highlight_y",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Highlight Y position",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "highlight_intensity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Highlight intensity",
+      "default": 0.8
+    },
+    {
+      "type": "range",
+      "id": "highlight_mid",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Highlight mid opacity",
+      "default": 0.4
+    },
+    {
+      "type": "range",
+      "id": "shimmer_duration",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "unit": "s",
+      "label": "Shimmer duration",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "shimmer_min",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Shimmer min opacity",
+      "default": 0.6
+    },
+    {
+      "type": "range",
+      "id": "shimmer_max",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Shimmer max opacity",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "shimmer_scale",
+      "min": 1,
+      "max": 1.2,
+      "step": 0.1,
+      "label": "Shimmer scale",
+      "default": 1.1
+    },
+    {
+      "type": "header",
+      "content": "Floating Bubbles"
+    },
+    {
+      "type": "range",
+      "id": "bubble_1_x",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 1 X position",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "bubble_1_y",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 1 Y position",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "bubble_1_size",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 1 size",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "bubble_1_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Bubble 1 opacity",
+      "default": 0.6
+    },
+    {
+      "type": "range",
+      "id": "bubble_1_duration",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Bubble 1 duration",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "bubble_2_x",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 2 X position",
+      "default": 70
+    },
+    {
+      "type": "range",
+      "id": "bubble_2_y",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 2 Y position",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "bubble_2_size",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 2 size",
+      "default": 35
+    },
+    {
+      "type": "range",
+      "id": "bubble_2_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Bubble 2 opacity",
+      "default": 0.4
+    },
+    {
+      "type": "range",
+      "id": "bubble_2_duration",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Bubble 2 duration",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "bubble_3_x",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 3 X position",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "bubble_3_y",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 3 Y position",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "bubble_3_size",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "%",
+      "label": "Bubble 3 size",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "bubble_3_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Bubble 3 opacity",
+      "default": 0.5
+    },
+    {
+      "type": "range",
+      "id": "bubble_3_duration",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "unit": "s",
+      "label": "Bubble 3 duration",
+      "default": 7
+    },
+    {
+      "type": "header",
+      "content": "3D Depth Effect"
+    },
+    {
+      "type": "range",
+      "id": "depth_offset",
+      "min": 1,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Depth offset",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "depth_distance",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Depth distance",
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "depth_scale",
+      "min": 0.8,
+      "max": 1.2,
+      "step": 0.1,
+      "label": "Depth scale",
+      "default": 1.1
+    },
+    {
+      "type": "range",
+      "id": "depth_blur",
+      "min": 0,
+      "max": 15,
+      "step": 1,
+      "unit": "px",
+      "label": "Depth blur",
+      "default": 4
+    },
+    {
+      "type": "color",
+      "id": "depth_center",
+      "label": "Depth center color",
+      "default": "rgba(0, 0, 0, 0.3)"
+    },
+    {
+      "type": "color",
+      "id": "depth_edge",
+      "label": "Depth edge color",
+      "default": "rgba(0, 0, 0, 0.1)"
+    },
+    {
+      "type": "range",
+      "id": "depth_opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.1,
+      "label": "Depth opacity",
+      "default": 0.6
+    },
+    {
+      "type": "header",
+      "content": "Shadow & Glow"
+    },
+    {
+      "type": "range",
+      "id": "shadow_x",
+      "min": -15,
+      "max": 15,
+      "step": 1,
+      "unit": "px",
+      "label": "Shadow X offset",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "shadow_y",
+      "min": -15,
+      "max": 15,
+      "step": 1,
+      "unit": "px",
+      "label": "Shadow Y offset",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "shadow_blur",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "label": "Shadow blur",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "shadow_color",
+      "label": "Shadow color",
+      "default": "rgba(0, 0, 0, 0.4)"
+    },
+    {
+      "type": "range",
+      "id": "inner_glow",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Inner glow blur",
+      "default": 8
+    },
+    {
+      "type": "color",
+      "id": "inner_glow_color",
+      "label": "Inner glow color",
+      "default": "rgba(255, 255, 255, 0.6)"
+    },
+    {
+      "type": "range",
+      "id": "outer_glow",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Outer glow blur",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "outer_glow_color",
+      "label": "Outer glow color",
+      "default": "rgba(200, 230, 255, 0.4)"
+    }
+  ],
+  "presets": [
+    {
+      "name": "3D Glass Bubble Text"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,122 @@
+<script>
+  if (history.scrollRestoration) {
+    history.scrollRestoration = 'manual';
+  }
+
+  var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+  function forceTop() {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  if (isMobile) {
+    forceTop();
+    document.addEventListener('DOMContentLoaded', forceTop);
+    window.addEventListener('load', forceTop);
+    window.addEventListener('load', function() {
+      setTimeout(forceTop, 300);
+    });
+  }
+</script>
+
+<style>
+  .mag-hero {
+    background: #0a0a0a;
+    padding: 120px 40px 60px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mag-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(184,169,138,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .mag-hero__label {
+    font-family: 'Jost', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #b8a98a;
+    margin-bottom: 24px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: magFadeUp 0.8s ease 0.2s forwards;
+  }
+
+  .mag-hero__title {
+    font-size: clamp(36px, 7vw, 96px);
+    font-weight: 400;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin: 0 0 24px;
+    opacity: 0;
+    transform: translateY(30px);
+    animation: magFadeUp 0.9s ease 0.4s forwards;
+  }
+
+  .mag-hero__title em {
+    font-style: italic;
+    color: #b8a98a;
+  }
+
+  .mag-hero__sub {
+    font-family: 'Jost', sans-serif;
+    font-size: 15px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.5);
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.8;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: magFadeUp 0.9s ease 0.6s forwards;
+  }
+
+  .mag-hero__divider {
+    width: 1px;
+    height: 40px;
+    background: linear-gradient(to bottom, transparent, #b8a98a, transparent);
+    margin: 32px auto 0;
+    opacity: 0;
+    animation: magFadeIn 1s ease 0.9s forwards;
+  }
+
+  @keyframes magFadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes magFadeIn {
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 749px) {
+    .mag-hero {
+      padding: 80px 24px 20px;
+    }
+    .mag-hero__divider {
+      height: 24px;
+      margin: 20px auto 0;
+    }
+  }
+</style>
+
+<div class="mag-hero">
+  <p class="mag-hero__label">Luca & Luce</p>
+  <h1 class="mag-hero__title">UKENTLIG <em>MAGASIN</em></h1>
+  <p class="mag-hero__sub">Stil, inspirasjon og hemmeligheter bak solbriller som løfter looken — uke etter uke.</p>
+  <div class="mag-hero__divider"></div>
+</div>
+
+{% schema %}
+{
+  "name": "Magasin hero",
+  "settings": [],
+  "presets": [{ "name": "Magasin hero" }]
+}
+{% endschema %}

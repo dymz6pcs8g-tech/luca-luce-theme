@@ -1,0 +1,120 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "magasin_hero_AWaPfU": {
+      "type": "magasin-hero",
+      "name": "Magasin hero",
+      "settings": {}
+    },
+    "175628650218a37d9a": {
+      "type": "_blocks",
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "center",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "color_scheme": "",
+        "background_media": "none",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_radius": 0,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "padding-block-start": 0,
+        "padding-block-end": 0
+      }
+    },
+    "magasin_slider_3K9qzY": {
+      "type": "magasin-slider",
+      "blocks": {
+        "slide_rGLCVP": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_4062.jpg",
+            "label": "Magasin",
+            "title": "Påsken 2026",
+            "url": "shopify://blogs/pasken-2026-after-ski-lys-og-en-brille-som-alltid-funker/pasken-2026-after-ski-lys-og-en-brille-som-alltid-funker"
+          }
+        },
+        "slide_QBWHee": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/1_f752a1b3-d2a3-4efa-a2d1-bc9bf55646e2.png",
+            "label": "Magasin",
+            "title": "Hvilken brilleform passer ditt ansit?",
+            "url": "shopify://blogs/nyheter/hvilken-brilleform-passer-ditt-ansikt"
+          }
+        },
+        "slide_hacjzB": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/1.jpg",
+            "label": "Magasin",
+            "title": "Old School",
+            "url": "shopify://blogs/why-old-school-glasses-is-the-new-modern-2/why-old-school-glasses-is-the-new-modern"
+          }
+        }
+      },
+      "block_order": [
+        "slide_rGLCVP",
+        "slide_QBWHee",
+        "slide_hacjzB"
+      ],
+      "name": "Magasin slider",
+      "settings": {}
+    },
+    "magasin_divider_VTDq9D": {
+      "type": "magasin-divider",
+      "disabled": true,
+      "name": "Magasin separator",
+      "settings": {}
+    },
+    "main": {
+      "type": "main-page",
+      "blocks": {
+        "page-content": {
+          "type": "page-content",
+          "settings": {},
+          "blocks": {}
+        }
+      },
+      "block_order": [
+        "page-content"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "gap": 7,
+        "color_scheme": "",
+        "padding-block-start": 19,
+        "padding-block-end": 80
+      }
+    }
+  },
+  "order": [
+    "magasin_hero_AWaPfU",
+    "175628650218a37d9a",
+    "magasin_slider_3K9qzY",
+    "magasin_divider_VTDq9D",
+    "main"
+  ]
+}

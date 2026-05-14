@@ -1,0 +1,326 @@
+{% doc %}
+  @prompt
+    Create a drop-down menu section with three separate drop-downs stacked vertically: Client Services, The Company, Follow Us. Each drop-down covers the full width and stacks under each other in a single column. The rows should be tight and expand smoothly when opened. The background must be white with clean dividers and plus/minus icons for expand and collapse. Add settings in the editor to change the title font size, font family, font weight, and color, as well as the content text size and style. The titles must be easy to customize without changing the code., the menus wont open, make the text centered, the dropdown doens't work, not uppercase on the titles
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-dropdown-menu-{{ ai_gen_id }} {
+    width: 100%;
+    background-color: #ffffff;
+    border: 1px solid #e6e6e6;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }} {
+    border-bottom: 1px solid #e6e6e6;}
+
+  .ai-dropdown-item-{{ ai_gen_id }}:last-child {
+    border-bottom: none;
+  }
+
+  .ai-dropdown-header-{{ ai_gen_id }} {
+    width: 100%;
+    padding: 20px 24px;
+    background: none;
+    border: none;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-dropdown-header-{{ ai_gen_id }}:hover {
+    background-color: #f8f8f8;
+  }
+
+  .ai-dropdown-title-{{ ai_gen_id }} {
+    font-family: {{ block.settings.title_font.family }}, {{ block.settings.title_font.fallback_families }};
+    font-weight: {{ block.settings.title_font.weight }};
+    font-size: {{ block.settings.title_font_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0;
+    text-align: center;
+    flex-grow: 1;
+  }
+
+  .ai-dropdown-icon-{{ ai_gen_id }} {
+    position: absolute;
+    right: 24px;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+
+  .ai-dropdown-icon-{{ ai_gen_id }} svg {
+    width: 16px;
+    height: 16px;stroke: {{ block.settings.title_color }};
+  }
+
+  .ai-dropdown-content-{{ ai_gen_id }} {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.3s ease;
+    background-color: #fafafa;
+  }
+
+  .ai-dropdown-content-{{ ai_gen_id }}.active {
+    max-height: 500px;
+    padding: 20px 24px;
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }}.active .ai-dropdown-icon-{{ ai_gen_id }} {
+    transform: rotate(180deg);
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} {
+    font-family: {{ block.settings.content_font.family }}, {{ block.settings.content_font.fallback_families }};
+    font-weight: {{ block.settings.content_font.weight }};
+    font-size: {{ block.settings.content_font_size }}px;
+    color: {{ block.settings.content_color }};
+    line-height: 1.6;
+    text-align: center;
+    margin: 0;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} a {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} a:hover {
+    text-decoration: none;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-dropdown-header-{{ ai_gen_id }} {
+      padding: 16px 20px;
+    }
+
+    .ai-dropdown-icon-{{ ai_gen_id }} {
+      right: 20px;
+    }
+
+    .ai-dropdown-content-{{ ai_gen_id }}.active {
+      padding: 16px 20px;
+    }
+
+    .ai-dropdown-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_font_size | times: 0.9 }}px;
+    }
+
+    .ai-dropdown-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.content_font_size | times: 0.9 }}px;
+    }
+  }
+{% endstyle %}<dropdown-menu-{{ ai_gen_id }} class="ai-dropdown-menu-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="1">
+    <button class="ai-dropdown-header-{{ ai_gen_id }}" aria-expanded="false" aria-controls="dropdown-content-1-{{ ai_gen_id }}">
+      <h3 class="ai-dropdown-title-{{ ai_gen_id }}">{{ block.settings.dropdown_1_title }}</h3>
+      <div class="ai-dropdown-icon-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" id="dropdown-content-1-{{ ai_gen_id }}">
+      <div class="ai-dropdown-text-{{ ai_gen_id }}">{{ block.settings.dropdown_1_content }}</div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="2">
+    <button class="ai-dropdown-header-{{ ai_gen_id }}" aria-expanded="false" aria-controls="dropdown-content-2-{{ ai_gen_id }}">
+      <h3 class="ai-dropdown-title-{{ ai_gen_id }}">{{ block.settings.dropdown_2_title }}</h3>
+      <div class="ai-dropdown-icon-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" id="dropdown-content-2-{{ ai_gen_id }}">
+      <div class="ai-dropdown-text-{{ ai_gen_id }}">{{ block.settings.dropdown_2_content }}</div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="3">
+    <button class="ai-dropdown-header-{{ ai_gen_id }}" aria-expanded="false" aria-controls="dropdown-content-3-{{ ai_gen_id }}">
+      <h3 class="ai-dropdown-title-{{ ai_gen_id }}">{{ block.settings.dropdown_3_title }}</h3>
+      <div class="ai-dropdown-icon-{{ ai_gen_id }}">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </div>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" id="dropdown-content-3-{{ ai_gen_id }}">
+      <div class="ai-dropdown-text-{{ ai_gen_id }}">{{ block.settings.dropdown_3_content }}</div>
+    </div>
+  </div>
+</dropdown-menu-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class DropdownMenu{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.dropdownItems = this.querySelectorAll('.ai-dropdown-item-{{ ai_gen_id }}');
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.dropdownItems.forEach((item) => {
+          const header = item.querySelector('.ai-dropdown-header-{{ ai_gen_id }}');
+          const content = item.querySelector('.ai-dropdown-content-{{ ai_gen_id }}');
+
+          header.addEventListener('click', () => {
+            const isActive = item.classList.contains('active');
+            
+            this.dropdownItems.forEach((otherItem) => {
+              if (otherItem !== item) {
+                otherItem.classList.remove('active');
+                const otherHeader = otherItem.querySelector('.ai-dropdown-header-{{ ai_gen_id }}');
+                const otherContent = otherItem.querySelector('.ai-dropdown-content-{{ ai_gen_id }}');
+                otherHeader.setAttribute('aria-expanded', 'false');
+                otherContent.style.maxHeight = '0';
+              }
+            });
+
+            if (isActive) {
+              item.classList.remove('active');
+              header.setAttribute('aria-expanded', 'false');
+              content.style.maxHeight = '0';
+            } else {
+              item.classList.add('active');
+              header.setAttribute('aria-expanded', 'true');
+              content.style.maxHeight = content.scrollHeight + 'px';
+            }
+          });
+        });
+      }
+    }
+
+    customElements.define('dropdown-menu-{{ ai_gen_id }}', DropdownMenu{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Dropdown menu",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Dropdown 1"
+    },
+    {
+      "type": "text",
+      "id": "dropdown_1_title",
+      "label": "Title",
+      "default": "Client Services"
+    },
+    {
+      "type": "richtext",
+      "id": "dropdown_1_content",
+      "label": "Content",
+      "default": "<p>Our dedicated client services team is here to help you with any questions or concerns. Contact us for personalized support and assistance with your orders.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Dropdown 2"
+    },
+    {
+      "type": "text",
+      "id": "dropdown_2_title",
+      "label": "Title",
+      "default": "The Company"
+    },
+    {
+      "type": "richtext",
+      "id": "dropdown_2_content",
+      "label": "Content",
+      "default": "<p>Learn more about our company history, mission, and values. We are committed to providing exceptional products and services to our customers worldwide.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Dropdown 3"
+    },
+    {
+      "type": "text",
+      "id": "dropdown_3_title",
+      "label": "Title",
+      "default": "Follow Us"
+    },
+    {
+      "type": "richtext",
+      "id": "dropdown_3_content",
+      "label": "Content",
+      "default": "<p>Stay connected with us on social media for the latest updates, product launches, and exclusive offers. Follow us on Instagram, Facebook, and Twitter.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Title style"
+    },
+    {
+      "type": "font_picker",
+      "id": "title_font",
+      "label": "Font",
+      "default": "helvetica_n4"
+    },
+    {
+      "type": "range",
+      "id": "title_font_size",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Content style"
+    },
+    {
+      "type": "font_picker",
+      "id": "content_font",
+      "label": "Font",
+      "default": "helvetica_n4"
+    },
+    {
+      "type": "range",
+      "id": "content_font_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Font size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "content_color",
+      "label": "Color",
+      "default": "#666666"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dropdown menu"
+    }
+  ]
+}
+{% endschema %}

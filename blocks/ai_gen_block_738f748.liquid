@@ -1,0 +1,340 @@
+{% doc %}
+  @prompt
+    Create a drop-down menu section with three separate drop-downs stacked vertically: Client Services, The Company, Follow Us. Each drop-down covers the full width and stacks under each other in a single column. The rows should be tight and expand smoothly when opened. The background must be white with clean dividers and plus/minus icons for expand and collapse. Add settings in the editor to change the title font size, font family, font weight, and color, as well as the content text size and style. The titles must be easy to customize without changing the code., the menus wont open, make the text centered, the dropdown doens't work, not uppercase on the titles. Make it close when you click another one.
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-dropdown-menu-{{ ai_gen_id }} {
+    width: 100%;
+    background-color: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }} {
+    border-bottom: 1px solid #e6e6e6;
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }}:last-child {
+    border-bottom: none;
+  }
+
+  .ai-dropdown-header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    border: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .ai-dropdown-header-{{ ai_gen_id }}:hover {
+    background-color: #f8f8f8;
+  }
+
+  .ai-dropdown-title-{{ ai_gen_id }} {
+    font-family: {{ block.settings.title_font.family }}, {{ block.settings.title_font.fallback_families }};
+    font-weight: {{ block.settings.title_font.weight }};
+    font-size: {{ block.settings.title_font_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0;
+    flex-grow: 1;
+    text-align: center;
+  }
+
+  .ai-dropdown-icon-{{ ai_gen_id }} {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.3s ease;
+    color: {{ block.settings.title_color }};
+    flex-shrink: 0;
+  }
+
+  .ai-dropdown-icon-{{ ai_gen_id }}.active {
+    transform: rotate(180deg);
+  }
+
+  .ai-dropdown-content-{{ ai_gen_id }} {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    background-color: #ffffff;
+  }
+
+  .ai-dropdown-content-{{ ai_gen_id }}.active {
+    max-height: 500px;
+  }
+
+  .ai-dropdown-content-inner-{{ ai_gen_id }} {
+    padding: 20px;
+    border-top: 1px solid #f0f0f0;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.content_font_size }}px;
+    color: {{ block.settings.content_color }};
+    line-height: 1.6;
+    margin: 0;
+    text-align: center;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} p {
+    margin: 0 0 12px 0;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} a {
+    color: {{ block.settings.content_color }};
+    text-decoration: underline;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} a:hover {
+    opacity: 0.8;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-dropdown-header-{{ ai_gen_id }} {
+      padding: 14px 16px;
+    }
+
+    .ai-dropdown-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_font_size | times: 0.9 }}px;
+    }
+
+    .ai-dropdown-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.content_font_size | times: 0.9 }}px;
+    }
+
+    .ai-dropdown-content-inner-{{ ai_gen_id }} {
+      padding: 16px;
+    }
+  }
+{% endstyle %}
+
+<dropdown-menu-{{ ai_gen_id }} class="ai-dropdown-menu-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-dropdown-item-{{ ai_gen_id }}">
+    <button class="ai-dropdown-header-{{ ai_gen_id }}" data-dropdown="1" aria-expanded="false">
+      <h3 class="ai-dropdown-title-{{ ai_gen_id }}">{{ block.settings.dropdown_1_title }}</h3>
+      <svg class="ai-dropdown-icon-{{ ai_gen_id }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" data-content="1">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">{{ block.settings.dropdown_1_content }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}">
+    <button class="ai-dropdown-header-{{ ai_gen_id }}" data-dropdown="2" aria-expanded="false">
+      <h3 class="ai-dropdown-title-{{ ai_gen_id }}">{{ block.settings.dropdown_2_title }}</h3>
+      <svg class="ai-dropdown-icon-{{ ai_gen_id }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" data-content="2">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">{{ block.settings.dropdown_2_content }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}">
+    <button class="ai-dropdown-header-{{ ai_gen_id }}" data-dropdown="3" aria-expanded="false">
+      <h3 class="ai-dropdown-title-{{ ai_gen_id }}">{{ block.settings.dropdown_3_title }}</h3>
+      <svg class="ai-dropdown-icon-{{ ai_gen_id }}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" data-content="3">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">{{ block.settings.dropdown_3_content }}</div>
+      </div>
+    </div>
+  </div>
+</dropdown-menu-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class DropdownMenu{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.activeDropdown = null;
+      }
+
+      connectedCallback() {
+        this.headers = this.querySelectorAll('.ai-dropdown-header-{{ ai_gen_id }}');
+        this.contents = this.querySelectorAll('.ai-dropdown-content-{{ ai_gen_id }}');
+        this.icons = this.querySelectorAll('.ai-dropdown-icon-{{ ai_gen_id }}');
+        
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.headers.forEach((header) => {
+          header.addEventListener('click', (e) => {
+            const dropdownId = header.getAttribute('data-dropdown');
+            this.toggleDropdown(dropdownId);
+          });
+        });
+      }
+
+      toggleDropdown(dropdownId) {
+        const content = this.querySelector(`[data-content="${dropdownId}"]`);
+        const header = this.querySelector(`[data-dropdown="${dropdownId}"]`);
+        const icon = header.querySelector('.ai-dropdown-icon-{{ ai_gen_id }}');
+        
+        const isCurrentlyActive = content.classList.contains('active');
+        
+        this.closeAllDropdowns();
+        
+        if (!isCurrentlyActive) {
+          content.classList.add('active');
+          icon.classList.add('active');
+          header.setAttribute('aria-expanded', 'true');
+          this.activeDropdown = dropdownId;
+        } else {
+          this.activeDropdown = null;
+        }
+      }
+
+      closeAllDropdowns() {
+        this.contents.forEach((content) => {
+          content.classList.remove('active');
+        });
+        
+        this.icons.forEach((icon) => {
+          icon.classList.remove('active');
+        });
+        
+        this.headers.forEach((header) => {
+          header.setAttribute('aria-expanded', 'false');
+        });
+      }
+    }
+
+    customElements.define('dropdown-menu-{{ ai_gen_id }}', DropdownMenu{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Dropdown menu",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Title styling"
+    },
+    {
+      "type": "font_picker",
+      "id": "title_font",
+      "label": "Title font",
+      "default": "helvetica_n4"
+    },
+    {
+      "type": "range",
+      "id": "title_font_size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Title font size",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Content styling"
+    },
+    {
+      "type": "range",
+      "id": "content_font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Content font size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "content_color",
+      "label": "Content color",
+      "default": "#666666"
+    },
+    {
+      "type": "header",
+      "content": "Dropdown 1"
+    },
+    {
+      "type": "text",
+      "id": "dropdown_1_title",
+      "label": "Title",
+      "default": "Client Services"
+    },
+    {
+      "type": "richtext",
+      "id": "dropdown_1_content",
+      "label": "Content",
+      "default": "<p>Our dedicated client services team is here to help you with any questions or concerns. Contact us for personalized support and assistance.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Dropdown 2"
+    },
+    {
+      "type": "text",
+      "id": "dropdown_2_title",
+      "label": "Title",
+      "default": "The Company"
+    },
+    {
+      "type": "richtext",
+      "id": "dropdown_2_content",
+      "label": "Content",
+      "default": "<p>Learn more about our company history, mission, and values. We are committed to providing exceptional products and services to our customers.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Dropdown 3"
+    },
+    {
+      "type": "text",
+      "id": "dropdown_3_title",
+      "label": "Title",
+      "default": "Follow Us"
+    },
+    {
+      "type": "richtext",
+      "id": "dropdown_3_content",
+      "label": "Content",
+      "default": "<p>Stay connected with us on social media for the latest updates, news, and exclusive offers. Follow us on Instagram, Facebook, and Twitter.</p>"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dropdown menu"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

@@ -1,0 +1,496 @@
+{% doc %}
+  @prompt
+    Create a drop-down menu section at the bottom of the site with six separate drop-downs stacked vertically. The sections should be called Newsletter, Client Services, The Company, Follow Us, Contact Us, and one more section that I can rename. Each drop-down should cover the full width of the screen but stack under each other in a single column (not side by side). The rows should be tight and expand smoothly when opened. Make sure I can easily change the names and order of the drop-downs, and adjust the font style, size, and color of the titles and content in the editor. Use a white background, clean dividers, and simple plus/minus icons for expand and collapse.
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-footer-accordion-{{ ai_gen_id }} {
+    background-color: {{ block.settings.background_color }};
+    width: 100%;
+  }
+
+  .ai-footer-accordion__item-{{ ai_gen_id }} {
+    border-bottom: 1px solid {{ block.settings.divider_color }};
+  }
+
+  .ai-footer-accordion__item-{{ ai_gen_id }}:last-child {
+    border-bottom: none;
+  }
+
+  .ai-footer-accordion__header-{{ ai_gen_id }} {
+    width: 100%;
+    padding: {{ block.settings.padding_vertical }}px {{ block.settings.padding_horizontal }}px;
+    background: none;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: {{ block.settings.title_font.family }}, {{ block.settings.title_font.fallback_families }};
+    font-size: {{ block.settings.title_font_size }}px;
+    font-weight: {{ block.settings.title_font_weight }};
+    color: {{ block.settings.title_color }};
+    transition: background-color 0.3s ease;
+  }
+
+  .ai-footer-accordion__header-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.header_hover_color }};
+  }
+
+  .ai-footer-accordion__title-{{ ai_gen_id }} {
+    margin: 0;
+    flex-grow: 1;
+  }
+
+  .ai-footer-accordion__icon-{{ ai_gen_id }} {
+    width: {{ block.settings.icon_size }}px;
+    height: {{ block.settings.icon_size }}px;
+    color: {{ block.settings.icon_color }};
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+    margin-left: 16px;
+  }
+
+  .ai-footer-accordion__header-{{ ai_gen_id }}[aria-expanded="true"] .ai-footer-accordion__icon-{{ ai_gen_id }} {
+    transform: rotate(180deg);
+  }
+
+  .ai-footer-accordion__content-{{ ai_gen_id }} {
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    max-height: 0;
+  }
+
+  .ai-footer-accordion__content-{{ ai_gen_id }}.active {
+    max-height: 500px;
+  }
+
+  .ai-footer-accordion__content-inner-{{ ai_gen_id }} {
+    padding: 0 {{ block.settings.padding_horizontal }}px {{ block.settings.padding_vertical }}px;
+    font-family: {{ block.settings.content_font.family }}, {{ block.settings.content_font.fallback_families }};
+    font-size: {{ block.settings.content_font_size }}px;
+    color: {{ block.settings.content_color }};
+    line-height: 1.5;
+  }
+
+  .ai-footer-accordion__content-inner-{{ ai_gen_id }} p {
+    margin: 0 0 16px;
+  }
+
+  .ai-footer-accordion__content-inner-{{ ai_gen_id }} p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-footer-accordion__content-inner-{{ ai_gen_id }} a {
+    color: {{ block.settings.link_color }};
+    text-decoration: none;
+  }
+
+  .ai-footer-accordion__content-inner-{{ ai_gen_id }} a:hover {
+    color: {{ block.settings.link_hover_color }};
+    text-decoration: underline;
+  }
+{% endstyle %}
+
+<footer-accordion-{{ ai_gen_id }}
+  class="ai-footer-accordion-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  {% for i in (1..6) %}
+    {% liquid
+      assign title_key = 'section_' | append: i | append: '_title'
+      assign content_key = 'section_' | append: i | append: '_content'
+      assign enabled_key = 'section_' | append: i | append: '_enabled'
+      
+      assign section_title = block.settings[title_key]
+      assign section_content = block.settings[content_key]
+      assign section_enabled = block.settings[enabled_key]%}
+    
+    {% if section_enabled and section_title != blank %}
+      <div class="ai-footer-accordion__item-{{ ai_gen_id }}">
+        <button
+          class="ai-footer-accordion__header-{{ ai_gen_id }}"
+          aria-expanded="false"
+          aria-controls="ai-footer-accordion-content-{{ ai_gen_id }}-{{ i }}"
+          data-accordion-trigger="{{ i }}"
+        >
+          <h3 class="ai-footer-accordion__title-{{ ai_gen_id }}">{{ section_title }}</h3>
+          <svg
+            class="ai-footer-accordion__icon-{{ ai_gen_id }}"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
+        <div
+          class="ai-footer-accordion__content-{{ ai_gen_id }}"
+          id="ai-footer-accordion-content-{{ ai_gen_id }}-{{ i }}"
+          aria-hidden="true"
+        >
+          <div class="ai-footer-accordion__content-inner-{{ ai_gen_id }}">
+            {{ section_content }}
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+</footer-accordion-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class FooterAccordion{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.triggers = this.querySelectorAll('[data-accordion-trigger]');
+        this.setupEventListeners();
+      }
+
+      setupEventListeners() {
+        this.triggers.forEach(trigger => {
+          trigger.addEventListener('click', () => {
+            const targetId = trigger.getAttribute('data-accordion-trigger');
+            const content = this.querySelector(`#ai-footer-accordion-content-{{ ai_gen_id }}-${targetId}`);
+            const isExpanded = trigger.getAttribute('aria-expanded') === 'true';
+
+            if (isExpanded) {
+              this.closeAccordion(trigger, content);
+            } else {
+              this.openAccordion(trigger, content);
+            }
+          });
+        });
+      }
+
+      openAccordion(trigger, content) {
+        trigger.setAttribute('aria-expanded', 'true');
+        content.setAttribute('aria-hidden', 'false');
+        content.classList.add('active');
+      }
+
+      closeAccordion(trigger, content) {
+        trigger.setAttribute('aria-expanded', 'false');
+        content.setAttribute('aria-hidden', 'true');
+        content.classList.remove('active');
+      }
+    }
+
+    customElements.define('footer-accordion-{{ ai_gen_id }}', FooterAccordion{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Footer Accordion",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "padding_vertical",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Vertical padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "padding_horizontal",
+      "min": 10,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "label": "Horizontal padding",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "color",
+      "id": "header_hover_color",
+      "label": "Header hover color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "header",
+      "content": "Title Style"
+    },
+    {
+      "type": "font_picker",
+      "id": "title_font",
+      "label": "Title font",
+      "default": "helvetica_n4"
+    },
+    {
+      "type": "range",
+      "id": "title_font_size",
+      "min": 12,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Title font size",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "title_font_weight",
+      "label": "Title font weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Content Style"
+    },
+    {
+      "type": "font_picker",
+      "id": "content_font",
+      "label": "Content font",
+      "default": "helvetica_n4"
+    },
+    {
+      "type": "range",
+      "id": "content_font_size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Content font size",
+      "default": 14
+    },
+    {
+      "type": "color",
+      "id": "content_color",
+      "label": "Content color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link color",
+      "default": "#000f9f"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link hover color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Icon Style"
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "min": 16,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Icon size",
+      "default": 20
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Section 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "section_1_enabled",
+      "label": "Enable section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "section_1_title",
+      "label": "Section title",
+      "default": "Newsletter"
+    },
+    {
+      "type": "richtext",
+      "id": "section_1_content",
+      "label": "Section content",
+      "default": "<p>Subscribe to our newsletter for the latest updates and exclusive offers.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "section_2_enabled",
+      "label": "Enable section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "section_2_title",
+      "label": "Section title",
+      "default": "Client Services"
+    },
+    {
+      "type": "richtext",
+      "id": "section_2_content",
+      "label": "Section content",
+      "default": "<p>Our dedicated team is here to help with all your needs. Contact us for personalized assistance.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section 3"
+    },
+    {
+      "type": "checkbox",
+      "id": "section_3_enabled",
+      "label": "Enable section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "section_3_title",
+      "label": "Section title",
+      "default": "The Company"
+    },
+    {
+      "type": "richtext",
+      "id": "section_3_content",
+      "label": "Section content",
+      "default": "<p>Learn more about our mission, values, and the story behind our brand.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section 4"
+    },
+    {
+      "type": "checkbox",
+      "id": "section_4_enabled",
+      "label": "Enable section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "section_4_title",
+      "label": "Section title",
+      "default": "Follow Us"
+    },
+    {
+      "type": "richtext",
+      "id": "section_4_content",
+      "label": "Section content",
+      "default": "<p>Stay connected with us on social media for the latest news and behind-the-scenes content.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section 5"
+    },
+    {
+      "type": "checkbox",
+      "id": "section_5_enabled",
+      "label": "Enable section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "section_5_title",
+      "label": "Section title",
+      "default": "Contact Us"
+    },
+    {
+      "type": "richtext",
+      "id": "section_5_content",
+      "label": "Section content",
+      "default": "<p>Get in touch with us for any questions, feedback, or support inquiries.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Section 6"
+    },
+    {
+      "type": "checkbox",
+      "id": "section_6_enabled",
+      "label": "Enable section",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "section_6_title",
+      "label": "Section title",
+      "default": "Custom Section"
+    },
+    {
+      "type": "richtext",
+      "id": "section_6_content",
+      "label": "Section content",
+      "default": "<p>Add your custom content here. This section can be renamed and customized to fit your needs.</p>"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Footer Accordion"
+    }
+  ],
+  "tag": null
+}
+{% endschema %}

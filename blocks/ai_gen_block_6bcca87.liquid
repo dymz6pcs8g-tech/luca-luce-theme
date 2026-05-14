@@ -1,0 +1,272 @@
+{% doc %}
+  @prompt
+    Create a header section that introduces customers to our weekly magazine. Use a modern design style with Playfair Display as the font. The text should be editable, and it should have a shiny, animated highlight effect that plays every 10 seconds to draw attention., make it centered, it should be placed in the middle of the section, Make it shine, and not so big, make the shine speed adjustable. make the padding adjustable
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-magazine-header-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+    padding: {{ block.settings.section_padding }}px 20px;
+    background-color: {{ block.settings.background_color }};
+    text-align: center;
+  }
+
+  .ai-magazine-header__content-{{ ai_gen_id }} {
+    max-width: 800px;
+    width: 100%;
+  }
+
+  .ai-magazine-header__title-{{ ai_gen_id }} {
+    font-family: 'Playfair Display', serif;
+    font-size: {{ block.settings.title_size }}px;
+    font-weight: 700;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 16px 0;
+    line-height: 1.2;
+    position: relative;
+    display: inline-block;
+  }
+
+  .ai-magazine-header__subtitle-{{ ai_gen_id }} {
+    font-family: 'Playfair Display', serif;
+    font-size: {{ block.settings.subtitle_size }}px;
+    font-weight: 400;
+    color: {{ block.settings.subtitle_color }};
+    margin: 0;
+    line-height: 1.4;
+    opacity: 0.8;
+  }
+
+  .ai-magazine-header__shine-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      {{ block.settings.shine_color }}40,
+      {{ block.settings.shine_color }}80,
+      {{ block.settings.shine_color }}40,
+      transparent
+    );
+    animation: ai-magazine-shine-{{ ai_gen_id }} {{ block.settings.shine_speed }}s ease-in-out infinite;
+    animation-delay: 2s;
+    pointer-events: none;
+  }
+
+  @keyframes ai-magazine-shine-{{ ai_gen_id }} {
+    0% {
+      left: -100%;
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    50% {
+      left: 100%;
+      opacity: 1;
+    }
+    100% {
+      left: 100%;
+      opacity: 0;
+    }
+  }
+
+  .ai-magazine-header__title-{{ ai_gen_id }}::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(
+      45deg,
+      {{ block.settings.text_color }},
+      {{ block.settings.shine_color }},
+      {{ block.settings.text_color }}
+    );
+    background-size: 200% 200%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    opacity: 0;
+    animation: ai-magazine-text-shimmer-{{ ai_gen_id }} {{ block.settings.shine_speed }}s ease-in-out infinite;
+    animation-delay: 2s;
+  }
+
+  @keyframes ai-magazine-text-shimmer-{{ ai_gen_id }} {
+    0% {
+      opacity: 0;
+      background-position: 200% 200%;
+    }
+    10% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 1;
+      background-position: -200% -200%;
+    }
+    100% {
+      opacity: 0;
+      background-position: -200% -200%;
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-magazine-header-{{ ai_gen_id }} {
+      min-height: 200px;
+      padding: {{ block.settings.section_padding | times: 0.7 }}px 16px;
+    }
+
+    .ai-magazine-header__title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.8 }}px;
+    }
+
+    .ai-magazine-header__subtitle-{{ ai_gen_id }} {
+      font-size: {{ block.settings.subtitle_size | times: 0.9 }}px;
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .ai-magazine-header__title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.7 }}px;
+    }
+
+    .ai-magazine-header__subtitle-{{ ai_gen_id }} {
+      font-size: {{ block.settings.subtitle_size | times: 0.8 }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="ai-magazine-header-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-magazine-header__content-{{ ai_gen_id }}">
+    {% if block.settings.title != blank %}
+      <h1 class="ai-magazine-header__title-{{ ai_gen_id }}">
+        {{ block.settings.title }}
+        <div class="ai-magazine-header__shine-overlay-{{ ai_gen_id }}"></div>
+      </h1>
+    {% endif %}
+    
+    {% if block.settings.subtitle != blank %}
+      <p class="ai-magazine-header__subtitle-{{ ai_gen_id }}">
+        {{ block.settings.subtitle }}
+      </p>
+    {% endif %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Magazine header",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Weekly Magazine"
+    },
+    {
+      "type": "textarea",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Discover the latest trends, stories, and insights every week"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "min": 20,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 24,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "min": 14,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "label": "Subtitle size",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Title color",
+      "default": "#14382e"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#14382e"
+    },
+    {
+      "type": "color",
+      "id": "shine_color",
+      "label": "Shine color",
+      "default": "#ffd700"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "range",
+      "id": "shine_speed",
+      "min": 2,
+      "max": 15,
+      "step": 1,
+      "unit": "s",
+      "label": "Shine speed",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "Magazine header"
+    }
+  ]
+}
+{% endschema %}

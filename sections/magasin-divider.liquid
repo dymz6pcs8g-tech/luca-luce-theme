@@ -1,0 +1,40 @@
+<style>
+  .mag-sep {
+    background: #0a0a0a;
+    padding: 0;
+    line-height: 0;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .mag-sep__img {
+    display: block;
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(0 6px 16px rgba(0,0,0,0.8));
+  }
+
+  .mag-sep__white {
+    background: #ffffff;
+    height: 40px;
+    margin-top: -2px;
+  }
+</style>
+
+<div class="mag-sep">
+  <img
+    class="mag-sep__img"
+    src="https://cdn.shopify.com/s/files/1/0734/5992/5223/files/Tuscan_leaves_divider.png?v=1778690089"
+    alt="Toscansk ornament"
+    loading="lazy"
+  >
+  <div class="mag-sep__white"></div>
+</div>
+
+{% schema %}
+{
+  "name": "Magasin separator",
+  "settings": [],
+  "presets": [{ "name": "Magasin separator" }]
+}
+{% endschema %}

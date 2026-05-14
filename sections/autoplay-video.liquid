@@ -1,0 +1,52 @@
+ <video
+  autoplay
+  muted
+  loop
+  playsinline
+  preload="auto"
+  id="lockedVideo"
+  class="video-blocked"
+>
+  <source src="landscape.mp4" type="video/mp4">
+  Din nettleser støtter ikke video-taggen.
+</video>
+
+<style>
+  /* Skaler videoen slik du vil – her er full bredde */
+  .video-blocked {
+    width: 100%;
+    height: auto;
+    pointer-events: none; /* Hindre museklikk, spoling etc. */
+    user-select: none;
+  }
+
+  /* Fjerner alle synlige kontroller (fallback for visse nettlesere) */
+  #lockedVideo::-webkit-media-controls {
+    display: none !important;
+  }
+  #lockedVideo::-moz-media-controls {
+    display: none !important;
+  }
+</style>
+
+<script>
+  // Ekstra forsikring – hindrer pause via tastatur (f.eks. mellomrom)
+  document.addEventListener('keydown', function(e) {
+    if (e.code === "Space" || e.keyCode === 32) {
+      e.preventDefault();
+    }
+  });
+
+  // Hindre høyreklikk på video
+  document.getElementById("lockedVideo").addEventListener("contextmenu", function(e) {
+    e.preventDefault();
+  });
+</script>
+{% schema %}
+   
+  {
+    "name": "autoplay-video",
+    "settings": []
+  }
+ 
+{% endschema %}

@@ -1,0 +1,384 @@
+<style>
+  .ms-section {
+    background: #0a0a0a;
+    padding: 0 0 80px;
+    position: relative;
+  }
+
+  .ms-track {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    padding: 60px 8vw 60px;
+    scrollbar-width: none;
+    justify-content: center;
+    align-items: center;
+    height: 620px;
+    box-sizing: border-box;
+  }
+
+  .ms-track::-webkit-scrollbar { display: none; }
+
+  .ms-card {
+    flex: 0 0 220px;
+    height: 340px;
+    overflow: hidden;
+    position: relative;
+    scroll-snap-align: center;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    flex-shrink: 0;
+    filter: brightness(0.55);
+    transition: flex 0.5s ease, height 0.5s ease, filter 0.5s ease;
+  }
+
+  .ms-card.active {
+    flex: 0 0 420px;
+    height: 500px;
+    filter: brightness(1);
+    outline: 1px solid rgba(184, 169, 138, 0.3);
+  }
+
+  .ms-card img,
+  .ms-card svg {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease;
+    position: absolute;
+    top: 0; left: 0;
+  }
+
+  .ms-card.active:hover img {
+    transform: scale(1.02);
+  }
+
+  .ms-card__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .ms-card.active .ms-card__overlay {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ms-card__content {
+    background: rgba(10, 10, 10, 0.88);
+    padding: 20px 24px;
+    height: 140px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    box-sizing: border-box;
+  }
+
+  .ms-card__label {
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #b8a98a;
+    margin: 0 0 8px;
+  }
+
+  .ms-card__title {
+    font-size: 18px;
+    font-weight: 400;
+    color: #ffffff;
+    line-height: 1.3;
+    margin: 0 0 14px;
+    overflow: hidden;
+    white-space: nowrap;
+    width: 0;
+    border-right: 1px solid #b8a98a;
+  }
+
+  .ms-card__title.done {
+    white-space: normal;
+    width: 100% !important;
+    border-right: none;
+  }
+
+  .ms-card__btn {
+    display: inline-block;
+    font-family: 'Jost', sans-serif;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: #ffffff;
+    border: 1px solid #b8a98a;
+    padding: 10px 24px;
+    text-decoration: none;
+    align-self: flex-start;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0.3s ease, transform 0.3s ease, background 0.3s ease, color 0.3s ease;
+  }
+
+  .ms-card__btn.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ms-card__btn:hover {
+    background: #b8a98a;
+    color: #0a0a0a;
+  }
+
+  .ms-arrows {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 32px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .ms-arrow {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    opacity: 0.5;
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ms-arrow:hover { opacity: 1; transform: scale(1.1); }
+  .ms-arrow:disabled { opacity: 0.15; cursor: default; transform: none; }
+
+  .ms-arrow svg {
+    width: 40px;
+    height: 14px;
+    overflow: visible;
+  }
+
+  .ms-dots {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ms-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    transition: background 0.3s ease, transform 0.3s ease;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+  }
+
+  .ms-dot.active {
+    background: #b8a98a;
+    transform: scale(1.5);
+  }
+
+  @media (max-width: 749px) {
+    .ms-track {
+      height: 460px;
+      padding: 40px 4vw 40px;
+    }
+    .ms-card { flex: 0 0 180px; height: 280px; }
+    .ms-card.active { flex: 0 0 260px; height: 380px; }
+    .ms-card__title { font-size: 15px; }
+    .ms-card__content { height: 130px; }
+  }
+</style>
+
+<div class="ms-section" id="ms-section-{{ section.id }}">
+  <div class="ms-track" id="ms-track-{{ section.id }}">
+    {% for block in section.blocks %}
+      <a class="ms-card{% if forloop.first %} active{% endif %}"
+         href="{{ block.settings.url }}"
+         data-title="{{ block.settings.title | escape }}"
+         {{ block.shopify_attributes }}>
+        {% if block.settings.image %}
+          {{ block.settings.image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '400, 600, 800', alt: block.settings.title }}
+        {% else %}
+          {{ 'image' | placeholder_svg_tag }}
+        {% endif %}
+        <div class="ms-card__overlay">
+          <div class="ms-card__content">
+            {% if block.settings.label != blank %}
+              <p class="ms-card__label">{{ block.settings.label }}</p>
+            {% endif %}
+            <h3 class="ms-card__title"></h3>
+            <span class="ms-card__btn">Les mer</span>
+          </div>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+
+  <div class="ms-arrows">
+    <button class="ms-arrow" id="ms-prev-{{ section.id }}" aria-label="Forrige">
+      <svg viewBox="0 0 40 14" fill="none">
+        <line x1="40" y1="7" x2="1" y2="7" stroke="#b8a98a" stroke-width="1"/>
+        <polyline points="8,1 1,7 8,13" fill="none" stroke="#b8a98a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </button>
+    <div class="ms-dots" id="ms-dots-{{ section.id }}">
+      {% for block in section.blocks %}
+        <button class="ms-dot{% if forloop.first %} active{% endif %}" data-index="{{ forloop.index0 }}"></button>
+      {% endfor %}
+    </div>
+    <button class="ms-arrow" id="ms-next-{{ section.id }}" aria-label="Neste">
+      <svg viewBox="0 0 40 14" fill="none">
+        <line x1="0" y1="7" x2="39" y2="7" stroke="#b8a98a" stroke-width="1"/>
+        <polyline points="32,1 39,7 32,13" fill="none" stroke="#b8a98a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<script>
+(function() {
+  var track = document.getElementById('ms-track-{{ section.id }}');
+  if (!track) return;
+
+  var cards = Array.from(track.querySelectorAll('.ms-card'));
+  var dots = Array.from(document.querySelectorAll('#ms-dots-{{ section.id }} .ms-dot'));
+  var prevBtn = document.getElementById('ms-prev-{{ section.id }}');
+  var nextBtn = document.getElementById('ms-next-{{ section.id }}');
+  var current = 0;
+  var typingTimer = null;
+
+  function typeText(el, text, callback) {
+    if (typingTimer) clearInterval(typingTimer);
+    el.classList.remove('done');
+    el.textContent = '';
+    el.style.width = 'auto';
+    el.style.borderRight = '1px solid #b8a98a';
+
+    var i = 0;
+    var speed = Math.max(25, Math.min(55, 1000 / text.length));
+
+    typingTimer = setInterval(function() {
+      i++;
+      el.textContent = text.slice(0, i);
+      if (i >= text.length) {
+        clearInterval(typingTimer);
+        setTimeout(function() {
+          el.classList.add('done');
+          if (callback) callback();
+        }, 300);
+      }
+    }, speed);
+  }
+
+  function setActive(index) {
+    if (index < 0 || index >= cards.length) return;
+    current = index;
+
+    cards.forEach(function(c, i) { c.classList.toggle('active', i === index); });
+    dots.forEach(function(d, i) { d.classList.toggle('active', i === index); });
+    prevBtn.disabled = index === 0;
+    nextBtn.disabled = index === cards.length - 1;
+    cards[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+
+    var card = cards[index];
+    var titleEl = card.querySelector('.ms-card__title');
+    var btnEl = card.querySelector('.ms-card__btn');
+    var title = card.getAttribute('data-title') || '';
+
+    btnEl.classList.remove('visible');
+    titleEl.textContent = '';
+    titleEl.classList.remove('done');
+
+    setTimeout(function() {
+      typeText(titleEl, title, function() {
+        btnEl.classList.add('visible');
+      });
+    }, 300);
+  }
+
+  cards.forEach(function(card, i) {
+    card.addEventListener('click', function(e) {
+      if (!card.classList.contains('active')) {
+        e.preventDefault();
+        setActive(i);
+      }
+    });
+  });
+
+  dots.forEach(function(dot) {
+    dot.addEventListener('click', function() {
+      setActive(parseInt(dot.dataset.index));
+    });
+  });
+
+  prevBtn.addEventListener('click', function() { setActive(current - 1); });
+  nextBtn.addEventListener('click', function() { setActive(current + 1); });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'ArrowLeft') setActive(current - 1);
+    if (e.key === 'ArrowRight') setActive(current + 1);
+  });
+
+  setActive(0);
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Magasin slider",
+  "settings": [],
+  "blocks": [
+    {
+      "type": "slide",
+      "name": "Magasin",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Bilde"
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Kategori",
+          "default": "Magasin"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Tittel",
+          "default": "Artikkeltittel"
+        },
+        {
+          "type": "url",
+          "id": "url",
+          "label": "Lenke til artikkel"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Magasin slider",
+      "blocks": [
+        { "type": "slide" },
+        { "type": "slide" },
+        { "type": "slide" }
+      ]
+    }
+  ]
+}
+{% endschema %}

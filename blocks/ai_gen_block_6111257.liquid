@@ -1,0 +1,382 @@
+{% doc %}
+  @prompt
+    Create a header section that introduces customers to our weekly magazine. Use a modern design style with Playfair Display as the font. The text should be editable, and it should have a shiny, animated highlight effect that plays every 10 seconds to draw attention., make it centered, it should be placed in the middle of the section, Make it shine, and not so big, make the shine speed adjustable
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-magazine-header-{{ ai_gen_id }} {
+    padding: 60px 20px;
+    text-align: center;
+    background-color: {{ block.settings.background_color }};
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 60vh;
+  }
+
+  .ai-magazine-header__content-{{ ai_gen_id }} {
+    max-width: 600px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .ai-magazine-header__title-{{ ai_gen_id }} {
+    font-family: 'Playfair Display', serif;
+    font-size: {{ block.settings.title_size }}px;
+    font-weight: 700;
+    color: {{ block.settings.title_color }};
+    margin: 0 0 16px;
+    line-height: 1.2;
+    position: relative;
+    display: inline-block;
+    text-align: center;
+    width: 100%;
+    background: linear-gradient(
+      45deg,
+      {{ block.settings.title_color }} 25%,
+      {{ block.settings.shine_color_1 }} 35%,
+      {{ block.settings.shine_color_2 }} 45%,
+      {{ block.settings.title_color }} 55%,
+      {{ block.settings.shine_color_1 }} 65%,
+      {{ block.settings.title_color }} 75%
+    );
+    background-size: 400% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: ai-magazine-shimmer-{{ ai_gen_id }} {{ block.settings.shimmer_speed }}s ease-in-out infinite;
+  }
+
+  .ai-magazine-header__subtitle-{{ ai_gen_id }} {
+    font-family: 'Playfair Display', serif;
+    font-size: {{ block.settings.subtitle_size }}px;
+    font-weight: 400;
+    color: {{ block.settings.subtitle_color }};
+    margin: 0 0 20px;
+    line-height: 1.4;
+    opacity: 0.9;
+    text-align: center;
+  }
+
+  .ai-magazine-header__description-{{ ai_gen_id }} {
+    font-family: 'Playfair Display', serif;
+    font-size: {{ block.settings.description_size }}px;
+    font-weight: 400;
+    color: {{ block.settings.description_color }};
+    margin: 0;
+    line-height: 1.6;
+    opacity: 0.8;
+    text-align: center;
+  }
+
+  .ai-magazine-header__highlight-overlay-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+      90deg,
+      transparent0%,
+      {{ block.settings.highlight_color }}2020%,
+      {{ block.settings.highlight_color }}60 50%,
+      {{ block.settings.highlight_color }}20 80%,
+      transparent 100%
+    );
+    transform: skewX(-15deg);
+    animation: ai-magazine-shine-sweep-{{ ai_gen_id }} {{ block.settings.sweep_speed }}s ease-in-out infinite;
+    animation-delay: 1s;
+    pointer-events: none;
+    mix-blend-mode: overlay;
+  }
+
+  @keyframes ai-magazine-shimmer-{{ ai_gen_id }} {
+    0% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0% 50%;
+    }
+  }
+
+  @keyframes ai-magazine-shine-sweep-{{ ai_gen_id }} {
+    0% {
+      left: -100%;
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.8;
+    }
+    90% {
+      opacity: 0.8;
+    }
+    100% {
+      left: 100%;
+      opacity: 0;
+    }
+  }
+
+  .ai-magazine-header__title-{{ ai_gen_id }}:hover {
+    animation-duration: {{ block.settings.shimmer_speed | divided_by: 3.0 }}s;
+  }
+
+  .ai-magazine-header__title-{{ ai_gen_id }}:hover .ai-magazine-header__highlight-overlay-{{ ai_gen_id }} {
+    animation-duration: {{ block.settings.sweep_speed | divided_by: 2.0 }}s;
+    animation-delay: 0s;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-magazine-header-{{ ai_gen_id }} {
+      padding: 40px 15px;
+      min-height: 50vh;
+    }
+
+    .ai-magazine-header__title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.title_size }}px * 0.8);
+    }
+
+    .ai-magazine-header__subtitle-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.subtitle_size }}px * 0.9);
+    }
+
+    .ai-magazine-header__description-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.description_size }}px * 0.9);
+    }
+  }
+
+  @media screen and (max-width: 480px) {
+    .ai-magazine-header-{{ ai_gen_id }} {
+      min-height: 40vh;
+      padding: 30px 15px;
+    }
+
+    .ai-magazine-header__title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.title_size }}px * 0.7);
+    }
+  }
+{% endstyle %}
+
+<magazine-header-{{ ai_gen_id }}
+  class="ai-magazine-header-{{ ai_gen_id }}"
+  data-repeat-interval="{{ block.settings.repeat_interval }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-magazine-header__content-{{ ai_gen_id }}">
+    {% if block.settings.title != blank %}
+      <h1 class="ai-magazine-header__title-{{ ai_gen_id }}">
+        {{ block.settings.title }}<span class="ai-magazine-header__highlight-overlay-{{ ai_gen_id }}"></span>
+      </h1>
+    {% endif %}
+
+    {% if block.settings.subtitle != blank %}
+      <h2 class="ai-magazine-header__subtitle-{{ ai_gen_id }}">
+        {{ block.settings.subtitle }}
+      </h2>
+    {% endif %}
+
+    {% if block.settings.description != blank %}
+      <div class="ai-magazine-header__description-{{ ai_gen_id }}">
+        {{ block.settings.description }}
+      </div>
+    {% endif %}
+  </div>
+</magazine-header-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class MagazineHeader{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.animationInterval = null;
+      }
+
+      connectedCallback() {
+        this.startPeriodicAnimation();
+      }
+
+      disconnectedCallback() {
+        if (this.animationInterval) {
+          clearInterval(this.animationInterval);
+        }
+      }
+
+      startPeriodicAnimation() {
+        const title = this.querySelector('.ai-magazine-header__title-{{ ai_gen_id }}');
+        const overlay = this.querySelector('.ai-magazine-header__highlight-overlay-{{ ai_gen_id }}');
+        const repeatInterval = parseInt(this.dataset.repeatInterval) * 1000;
+        
+        if (!title || !overlay) return;
+
+        this.animationInterval = setInterval(() => {
+          title.style.animation = 'none';
+          overlay.style.animation = 'none';
+          
+          title.offsetHeight;
+          
+          title.style.animation = 'ai-magazine-shimmer-{{ ai_gen_id }} {{ block.settings.shimmer_speed }}s ease-in-out infinite';
+          overlay.style.animation = 'ai-magazine-shine-sweep-{{ ai_gen_id }} {{ block.settings.sweep_speed }}s ease-in-out infinite';
+        }, repeatInterval);
+      }
+    }
+
+    customElements.define('magazine-header-{{ ai_gen_id }}', MagazineHeader{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Magazine header",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Weekly Magazine"
+    },
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "Discover the latest trends and stories"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Join thousands of readers who trust our weekly magazine for insightful articles and trending topics."
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 20,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "subtitle_size",
+      "min": 14,
+      "max": 28,
+      "step": 2,
+      "unit": "px",
+      "label": "Subtitle size",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "min": 12,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "label": "Description size",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#14382e"
+    },
+    {
+      "type": "color",
+      "id": "subtitle_color",
+      "label": "Subtitle color",
+      "default": "#14382e"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description color",
+      "default": "#14382e"
+    },
+    {
+      "type": "header",
+      "content": "Shine effect"
+    },
+    {
+      "type": "color",
+      "id": "shine_color_1",
+      "label": "Shine color 1",
+      "default": "#FFD700"
+    },
+    {
+      "type": "color",
+      "id": "shine_color_2",
+      "label": "Shine color 2",
+      "default": "#FFA500"
+    },
+    {
+      "type": "color",
+      "id": "highlight_color",
+      "label": "Highlight sweep color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "shimmer_speed",
+      "min": 1,
+      "max": 10,
+      "step": 0.5,
+      "unit": "s",
+      "label": "Shimmer speed",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "sweep_speed",
+      "min": 1,
+      "max": 8,
+      "step": 0.5,
+      "unit": "s",
+      "label": "Sweep speed",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "repeat_interval",
+      "min": 5,
+      "max": 30,
+      "step": 1,
+      "unit": "s",
+      "label": "Repeat interval",
+      "default": 10
+    }
+  ],
+  "presets": [
+    {
+      "name": "Magazine header"
+    }
+  ]
+}
+{% endschema %}

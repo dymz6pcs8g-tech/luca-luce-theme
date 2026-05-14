@@ -1,0 +1,40 @@
+{% assign video_preview_image = video_preview_image | default: video.preview_image %}
+{% assign video_alt = video_alt | default: video.alt %}
+{% assign alt = 'blocks.load_video' | t: description: video_alt | escape %}
+
+{% assign sizes = '(min-width: 750px) 50vw, 100vw' %}
+{% assign widths = '450, 750, 1024, 1440, 1920' %}
+
+{% if video_from_url %}
+  {% liquid
+    if video_type == 'youtube'
+      assign video_src = 'https://www.youtube.com/embed/VIDEO_ID?autoplay=1&mute=1&loop=1&playlist=VIDEO_ID&controls=0'
+      assign video_src = video_src | replace: 'VIDEO_ID', video
+      assign class = 'js-youtube'
+    elsif video_type == 'vimeo'
+      assign video_src = 'https://player.vimeo.com/video/VIDEO_ID?autoplay=1&muted=1&loop=1&controls=0'
+      assign video_src = video_src | replace: 'VIDEO_ID', video
+      assign class = 'js-vimeo'
+    endif
+  %}
+
+  <iframe
+    src="{{ video_src }}"
+    class="{{ video_class }} {{ class }}"
+    style="{{ video_style }}"
+    allow="autoplay; encrypted-media"
+    allowfullscreen
+    title="{{ alt }}"
+    {{ additional_attributes }}>
+  </iframe>
+
+{% else %}
+  {% if video.host == 'youtube' or video.host == 'vimeo' %}
+    {{ video
+      | external_video_url: autoplay: true, loop: true, muted: '1', controls: false
+      | external_video_tag: data-video-type: video.host
+    }}
+  {% else %}
+    {{ video | video_tag: autoplay: true, loop: true, muted: true, controls: false }}
+  {% endif %}
+{% endif %}

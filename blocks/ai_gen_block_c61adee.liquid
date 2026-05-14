@@ -1,0 +1,859 @@
+{% doc %}
+  @prompt
+    Create a drop menu with six different sections. Newsletter, client services, the company, follow us, contact us, it should be six drop menus, each containing important information. the dropmenus are in row and is covering the width of the screen, the menus should not be next to each other but under each other, make the rows thight and expand when you open the menu
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-dropdown-row-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background-color: {{ block.settings.row_background_color }};
+    border-top: {{ block.settings.row_border_width }}px solid {{ block.settings.row_border_color }};
+    border-bottom: {{ block.settings.row_border_width }}px solid {{ block.settings.row_border_color }};
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    border-bottom: 1px solid {{ block.settings.divider_color }};
+    transition: all 0.3s ease;
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }}:last-child {
+    border-bottom: none;
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }}.open {
+    background-color: {{ block.settings.dropdown_background_color }};
+  }
+
+  .ai-dropdown-toggle-{{ ai_gen_id }} {
+    width: 100%;
+    background-color: transparent;
+    color: {{ block.settings.button_text_color }};
+    padding: {{ block.settings.button_padding }}px;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: {{ block.settings.button_font_size }}px;
+    font-weight: {{ block.settings.button_font_weight }};
+    text-decoration: none;
+    transition: all 0.3s ease;
+    text-align: left;
+    min-height: {{ block.settings.collapsed_height }}px;
+  }
+
+  .ai-dropdown-toggle-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.button_hover_background_color }};
+    color: {{ block.settings.button_hover_text_color }};
+  }
+
+  .ai-dropdown-toggle-{{ ai_gen_id }}:focus {
+    outline: 2px solid {{ block.settings.button_text_color }};
+    outline-offset: -2px;
+  }
+
+  .ai-dropdown-arrow-{{ ai_gen_id }} {
+    width: 12px;
+    height: 12px;
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }}.open .ai-dropdown-arrow-{{ ai_gen_id }} {
+    transform: rotate(180deg);
+  }
+
+  .ai-dropdown-content-{{ ai_gen_id }} {
+    width: 100%;
+    background-color: {{ block.settings.dropdown_background_color }};
+    border-top: 1px solid {{ block.settings.dropdown_border_color }};
+    padding: 0 {{ block.settings.dropdown_padding }}px;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translateY(-10px);
+  }
+
+  .ai-dropdown-item-{{ ai_gen_id }}.open .ai-dropdown-content-{{ ai_gen_id }} {
+    opacity: 1;
+    max-height: {{ block.settings.expanded_height }}px;
+    padding: {{ block.settings.dropdown_padding }}px;
+    transform: translateY(0);
+  }
+
+  .ai-dropdown-content-inner-{{ ai_gen_id }} {
+    padding: {{ block.settings.content_padding }}px 0;
+  }
+
+  .ai-dropdown-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.content_title_size }}px;
+    font-weight: {{ block.settings.content_title_weight }};
+    color: {{ block.settings.content_title_color }};
+    margin: 0 0 12px 0;
+    text-align: center;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.content_text_size }}px;
+    color: {{ block.settings.content_text_color }};
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} p {
+    margin: 0 0 12px 0;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} p:last-child {
+    margin-bottom: 0;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} a {
+    color: {{ block.settings.link_color }};
+    text-decoration: none;
+  }
+
+  .ai-dropdown-text-{{ ai_gen_id }} a:hover {
+    color: {{ block.settings.link_hover_color }};
+    text-decoration: underline;
+  }
+
+  .ai-dropdown-social-links-{{ ai_gen_id }} {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+
+  .ai-dropdown-social-link-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background-color: {{ block.settings.social_icon_background }};
+    color: {{ block.settings.social_icon_color }};
+    border-radius: 50%;
+    text-decoration: none;
+    transition: all 0.3s ease;
+  }
+
+  .ai-dropdown-social-link-{{ ai_gen_id }}:hover {
+    background-color: {{ block.settings.social_icon_hover_background }};
+    color: {{ block.settings.social_icon_hover_color }};
+  }
+
+  .ai-dropdown-social-link-{{ ai_gen_id }} svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .ai-dropdown-contact-info-{{ ai_gen_id }} {
+    text-align: center;
+    margin-top: 12px;
+  }
+
+  .ai-dropdown-contact-item-{{ ai_gen_id }} {
+    margin-bottom: 8px;
+    font-size: {{ block.settings.content_text_size }}px;
+    color: {{ block.settings.content_text_color }};
+  }
+
+  .ai-dropdown-contact-item-{{ ai_gen_id }}:last-child {
+    margin-bottom: 0;
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-dropdown-toggle-{{ ai_gen_id }} {
+      min-height: {{ block.settings.collapsed_height | times: 0.8 }}px;
+      padding: {{ block.settings.button_padding | times: 0.8 }}px;
+    }
+
+    .ai-dropdown-item-{{ ai_gen_id }}.open .ai-dropdown-content-{{ ai_gen_id }} {
+      max-height: {{ block.settings.expanded_height | times: 0.9 }}px;
+    }
+  }
+{% endstyle %}
+
+<dropdown-row-{{ ai_gen_id }} class="ai-dropdown-row-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="newsletter">
+    <button
+      class="ai-dropdown-toggle-{{ ai_gen_id }}"
+      aria-expanded="false"
+      aria-haspopup="true"
+    >
+      <span>Newsletter</span>
+      <svg class="ai-dropdown-arrow-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6,9 12,15 18,9"></polyline>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" role="menu">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <h3 class="ai-dropdown-title-{{ ai_gen_id }}">Stay Updated</h3>
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">
+          {{ block.settings.newsletter_content }}
+          {% if block.settings.newsletter_link != blank %}
+            <p><a href="{{ block.settings.newsletter_link }}">{{ block.settings.newsletter_link_text }}</a></p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="client-services">
+    <button
+      class="ai-dropdown-toggle-{{ ai_gen_id }}"
+      aria-expanded="false"
+      aria-haspopup="true"
+    >
+      <span>Client Services</span>
+      <svg class="ai-dropdown-arrow-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6,9 12,15 18,9"></polyline>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" role="menu">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <h3 class="ai-dropdown-title-{{ ai_gen_id }}">Customer Support</h3>
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">
+          {{ block.settings.client_services_content }}
+          {% if block.settings.client_services_link != blank %}
+            <p><a href="{{ block.settings.client_services_link }}">{{ block.settings.client_services_link_text }}</a></p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="company">
+    <button
+      class="ai-dropdown-toggle-{{ ai_gen_id }}"
+      aria-expanded="false"
+      aria-haspopup="true"
+    >
+      <span>The Company</span>
+      <svg class="ai-dropdown-arrow-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6,9 12,15 18,9"></polyline>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" role="menu">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <h3 class="ai-dropdown-title-{{ ai_gen_id }}">About Us</h3>
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">
+          {{ block.settings.company_content }}
+          {% if block.settings.company_link != blank %}
+            <p><a href="{{ block.settings.company_link }}">{{ block.settings.company_link_text }}</a></p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="follow-us">
+    <button
+      class="ai-dropdown-toggle-{{ ai_gen_id }}"
+      aria-expanded="false"
+      aria-haspopup="true"
+    >
+      <span>Follow Us</span>
+      <svg class="ai-dropdown-arrow-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6,9 12,15 18,9"></polyline>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" role="menu">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <h3 class="ai-dropdown-title-{{ ai_gen_id }}">Connect With Us</h3>
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">
+          {{ block.settings.follow_us_content }}
+        </div>
+        <div class="ai-dropdown-social-links-{{ ai_gen_id }}">
+          {% if block.settings.facebook_url != blank %}
+            <a href="{{ block.settings.facebook_url }}" class="ai-dropdown-social-link-{{ ai_gen_id }}" aria-label="Facebook">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if block.settings.twitter_url != blank %}
+            <a href="{{ block.settings.twitter_url }}" class="ai-dropdown-social-link-{{ ai_gen_id }}" aria-label="Twitter">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M23.953 4.57a10 10 0 01-2.825.775 4.958 4.958 0 002.163-2.723c-.951.555-2.005.959-3.127 1.184a4.92 4.92 0 00-8.384 4.482C7.69 8.095 4.067 6.13 1.64 3.162a4.822 4.822 0 00-.666 2.475c0 1.71.87 3.213 2.188 4.096a4.904 4.904 0 01-2.228-.616v.06a4.923 4.923 0 003.946 4.827 4.996 4.996 0 01-2.212.085 4.936 4.936 0 004.604 3.417 9.867 9.867 0 01-6.102 2.105c-.39 0-.779-.023-1.17-.067a13.995 13.995 0 007.557 2.209c9.053 0 13.998-7.496 13.998-13.985 0-.21 0-.42-.015-.63A9.935 9.935 0 0024 4.59z"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if block.settings.instagram_url != blank %}
+            <a href="{{ block.settings.instagram_url }}" class="ai-dropdown-social-link-{{ ai_gen_id }}" aria-label="Instagram">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+              </svg>
+            </a>
+          {% endif %}
+          {% if block.settings.linkedin_url != blank %}
+            <a href="{{ block.settings.linkedin_url }}" class="ai-dropdown-social-link-{{ ai_gen_id }}" aria-label="LinkedIn">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+              </svg>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="contact">
+    <button
+      class="ai-dropdown-toggle-{{ ai_gen_id }}"
+      aria-expanded="false"
+      aria-haspopup="true"
+    >
+      <span>Contact Us</span>
+      <svg class="ai-dropdown-arrow-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6,9 12,15 18,9"></polyline>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" role="menu">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <h3 class="ai-dropdown-title-{{ ai_gen_id }}">Get In Touch</h3>
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">
+          {{ block.settings.contact_content }}
+        </div>
+        <div class="ai-dropdown-contact-info-{{ ai_gen_id }}">
+          {% if block.settings.contact_phone != blank %}
+            <div class="ai-dropdown-contact-item-{{ ai_gen_id }}">
+              <strong>Phone:</strong> {{ block.settings.contact_phone }}
+            </div>
+          {% endif %}
+          {% if block.settings.contact_email != blank %}
+            <div class="ai-dropdown-contact-item-{{ ai_gen_id }}">
+              <strong>Email:</strong> {{ block.settings.contact_email }}
+            </div>
+          {% endif %}
+          {% if block.settings.contact_address != blank %}
+            <div class="ai-dropdown-contact-item-{{ ai_gen_id }}">
+              <strong>Address:</strong> {{ block.settings.contact_address }}
+            </div>
+          {% endif %}
+          {% if block.settings.contact_link != blank %}
+            <p><a href="{{ block.settings.contact_link }}">{{ block.settings.contact_link_text }}</a></p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ai-dropdown-item-{{ ai_gen_id }}" data-dropdown="support">
+    <button
+      class="ai-dropdown-toggle-{{ ai_gen_id }}"
+      aria-expanded="false"
+      aria-haspopup="true"
+    >
+      <span>Support</span>
+      <svg class="ai-dropdown-arrow-{{ ai_gen_id }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="6,9 12,15 18,9"></polyline>
+      </svg>
+    </button>
+    <div class="ai-dropdown-content-{{ ai_gen_id }}" role="menu">
+      <div class="ai-dropdown-content-inner-{{ ai_gen_id }}">
+        <h3 class="ai-dropdown-title-{{ ai_gen_id }}">Help Center</h3>
+        <div class="ai-dropdown-text-{{ ai_gen_id }}">
+          {{ block.settings.support_content }}
+          {% if block.settings.support_link != blank %}
+            <p><a href="{{ block.settings.support_link }}">{{ block.settings.support_link_text }}</a></p>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</dropdown-row-{{ ai_gen_id }}>
+
+<script>
+(function() {
+  class DropdownRow{{ ai_gen_id }} extends HTMLElement {
+    constructor() {
+      super();
+      this.dropdownItems = this.querySelectorAll('.ai-dropdown-item-{{ ai_gen_id }}');
+    }
+
+    connectedCallback() {
+      this.setupEventListeners();
+    }
+
+    setupEventListeners() {
+      this.dropdownItems.forEach((item) => {
+        const toggle = item.querySelector('.ai-dropdown-toggle-{{ ai_gen_id }}');
+        const content = item.querySelector('.ai-dropdown-content-{{ ai_gen_id }}');
+
+        toggle.addEventListener('click', (e) => {
+          e.preventDefault();
+          this.toggleDropdown(item);
+        });
+
+        toggle.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            this.toggleDropdown(item);
+          }
+          if (e.key === 'Escape') {
+            this.closeDropdown(item);
+          }
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          this.closeAllDropdowns();
+        }
+      });
+    }
+
+    toggleDropdown(item) {
+      const isOpen = item.classList.contains('open');
+      
+      this.closeAllDropdowns();
+      
+      if (!isOpen) {
+        this.openDropdown(item);
+      }
+    }
+
+    openDropdown(item) {
+      const toggle = item.querySelector('.ai-dropdown-toggle-{{ ai_gen_id }}');
+      item.classList.add('open');
+      toggle.setAttribute('aria-expanded', 'true');
+    }
+
+    closeDropdown(item) {
+      const toggle = item.querySelector('.ai-dropdown-toggle-{{ ai_gen_id }}');
+      item.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+
+    closeAllDropdowns() {
+      this.dropdownItems.forEach((item) => {
+        this.closeDropdown(item);
+      });
+    }
+  }
+
+  customElements.define('dropdown-row-{{ ai_gen_id }}', DropdownRow{{ ai_gen_id }});
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Dropdown Menu Row",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Row Settings"
+    },
+    {
+      "type": "color",
+      "id": "row_background_color",
+      "label": "Row background color",
+      "default": "#f8f8f8"
+    },
+    {
+      "type": "color",
+      "id": "row_border_color",
+      "label": "Row border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "row_border_width",
+      "min": 0,
+      "max": 4,
+      "step": 1,
+      "unit": "px",
+      "label": "Row border width",
+      "default": 1
+    },
+    {
+      "type": "color",
+      "id": "divider_color",
+      "label": "Divider color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "collapsed_height",
+      "min": 30,
+      "max": 80,
+      "step": 5,
+      "unit": "px",
+      "label": "Collapsed row height",
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "expanded_height",
+      "min": 200,
+      "max": 600,
+      "step": 20,
+      "unit": "px",
+      "label": "Expanded content height",
+      "default": 300
+    },
+    {
+      "type": "header",
+      "content": "Button Settings"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Button text color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background_color",
+      "label": "Button hover background color",
+      "default": "#f0f0f0"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Button hover text color",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "button_padding",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Button padding",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "button_font_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Button font size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "button_font_weight",
+      "label": "Button font weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "header",
+      "content": "Dropdown Settings"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_background_color",
+      "label": "Dropdown background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "dropdown_border_color",
+      "label": "Dropdown border color",
+      "default": "#e6e6e6"
+    },
+    {
+      "type": "range",
+      "id": "dropdown_padding",
+      "min": 12,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Dropdown padding",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "content_padding",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Content padding",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Content Styling"
+    },
+    {
+      "type": "color",
+      "id": "content_title_color",
+      "label": "Content title color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "content_text_color",
+      "label": "Content text color",
+      "default": "#666666"
+    },
+    {
+      "type": "range",
+      "id": "content_title_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Content title size",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "content_text_size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "label": "Content text size",
+      "default": 14
+    },
+    {
+      "type": "select",
+      "id": "content_title_weight",
+      "label": "Content title weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "600"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link color",
+      "default": "#000f9f"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link hover color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Newsletter Section"
+    },
+    {
+      "type": "richtext",
+      "id": "newsletter_content",
+      "label": "Newsletter content",
+      "default": "<p>Subscribe to our newsletter for the latest updates, exclusive offers, and insider news.</p>"
+    },
+    {
+      "type": "url",
+      "id": "newsletter_link",
+      "label": "Newsletter signup link"
+    },
+    {
+      "type": "text",
+      "id": "newsletter_link_text",
+      "label": "Newsletter link text",
+      "default": "Subscribe Now"
+    },
+    {
+      "type": "header",
+      "content": "Client Services Section"
+    },
+    {
+      "type": "richtext",
+      "id": "client_services_content",
+      "label": "Client services content",
+      "default": "<p>Our dedicated team is here to help with returns, exchanges, and any questions you may have.</p>"
+    },
+    {
+      "type": "url",
+      "id": "client_services_link",
+      "label": "Client services link"
+    },
+    {
+      "type": "text",
+      "id": "client_services_link_text",
+      "label": "Client services link text",
+      "default": "Get Help"
+    },
+    {
+      "type": "header",
+      "content": "Company Section"
+    },
+    {
+      "type": "richtext",
+      "id": "company_content",
+      "label": "Company content",
+      "default": "<p>Learn about our story, values, and mission to deliver exceptional products and experiences.</p>"
+    },
+    {
+      "type": "url",
+      "id": "company_link",
+      "label": "Company link"
+    },
+    {
+      "type": "text",
+      "id": "company_link_text",
+      "label": "Company link text",
+      "default": "About Us"
+    },
+    {
+      "type": "header",
+      "content": "Follow Us Section"
+    },
+    {
+      "type": "richtext",
+      "id": "follow_us_content",
+      "label": "Follow us content",
+      "default": "<p>Stay connected with us on social media for daily inspiration and behind-the-scenes content.</p>"
+    },
+    {
+      "type": "url",
+      "id": "facebook_url",
+      "label": "Facebook URL"
+    },
+    {
+      "type": "url",
+      "id": "twitter_url",
+      "label": "Twitter URL"
+    },
+    {
+      "type": "url",
+      "id": "instagram_url",
+      "label": "Instagram URL"
+    },
+    {
+      "type": "url",
+      "id": "linkedin_url",
+      "label": "LinkedIn URL"
+    },
+    {
+      "type": "color",
+      "id": "social_icon_background",
+      "label": "Social icon background",
+      "default": "#f4f4f4"
+    },
+    {
+      "type": "color",
+      "id": "social_icon_color",
+      "label": "Social icon color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "social_icon_hover_background",
+      "label": "Social icon hover background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "social_icon_hover_color",
+      "label": "Social icon hover color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "header",
+      "content": "Contact Section"
+    },
+    {
+      "type": "richtext",
+      "id": "contact_content",
+      "label": "Contact content",
+      "default": "<p>We'd love to hear from you. Reach out through any of the channels below.</p>"
+    },
+    {
+      "type": "text",
+      "id": "contact_phone",
+      "label": "Phone number"
+    },
+    {
+      "type": "text",
+      "id": "contact_email",
+      "label": "Email address"
+    },
+    {
+      "type": "text",
+      "id": "contact_address",
+      "label": "Address"
+    },
+    {
+      "type": "url",
+      "id": "contact_link",
+      "label": "Contact page link"
+    },
+    {
+      "type": "text",
+      "id": "contact_link_text",
+      "label": "Contact link text",
+      "default": "Contact Form"
+    },
+    {
+      "type": "header",
+      "content": "Support Section"
+    },
+    {
+      "type": "richtext",
+      "id": "support_content",
+      "label": "Support content",
+      "default": "<p>Find answers to common questions, track your order, or get technical assistance.</p>"
+    },
+    {
+      "type": "url",
+      "id": "support_link",
+      "label": "Support link"
+    },
+    {
+      "type": "text",
+      "id": "support_link_text",
+      "label": "Support link text",
+      "default": "Help Center"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dropdown Menu Row"
+    }
+  ]
+}
+{% endschema %}

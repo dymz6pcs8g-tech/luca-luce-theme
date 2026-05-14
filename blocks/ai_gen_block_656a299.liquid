@@ -1,0 +1,637 @@
+{% doc %}
+  @prompt
+    Create a modern “About Us” section with a large background image or side image and text that overlaps or connects visually with the image in a creative way. The text should have smooth fade-in or slide-in animations when the section enters view. Make sure the image and text look like one design, not two separate blocks. The layout should work well on both desktop and mobile. Make the image size and text alignment adjustable in the editor, and allow adding buttons or links if needed., dont include learn more and contact us
+
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-about-section-{{ ai_gen_id }} {
+    position: relative;
+    min-height: {{ block.settings.section_height }}vh;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .ai-about-container-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: {% if block.settings.layout == 'image-left' %}1fr 1fr{% elsif block.settings.layout == 'image-right' %}1fr 1fr{% else %}1fr{% endif %};
+    gap: 0;
+    align-items: center;
+    min-height: inherit;
+  }
+
+  .ai-about-image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    {% if block.settings.layout == 'overlay' %}
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    {% else %}
+      height: {{ block.settings.image_height }}vh;
+      min-height: 400px;
+    {% endif %}
+  }
+
+  .ai-about-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    {% if block.settings.layout == 'image-left' %}
+      border-radius: 0 50px 50px 0;
+    {% elsif block.settings.layout == 'image-right' %}
+      border-radius: 50px 0 0 50px;
+    {% else %}
+      border-radius: 20px;
+    {% endif %}
+  }
+
+  .ai-about-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    {% if block.settings.layout == 'image-left' %}
+      border-radius: 0 50px 50px 0;
+    {% elsif block.settings.layout == 'image-right' %}
+      border-radius: 50px 0 0 50px;
+    {% else %}
+      border-radius: 20px;
+    {% endif %}
+  }
+
+  .ai-about-image-placeholder-{{ ai_gen_id }} svg {
+    width: 100px;
+    height: 100px;
+    opacity: 0.3;
+  }
+
+  .ai-about-content-{{ ai_gen_id }} {
+    position: relative;
+    z-index: 2;
+    padding: 60px;
+    {% if block.settings.layout == 'overlay' %}
+      background: linear-gradient(135deg, 
+        {{ block.settings.overlay_color | color_modify: 'alpha', 0.95 }} 0%, 
+        {{ block.settings.overlay_color | color_modify: 'alpha', 0.85 }} 100%);
+      backdrop-filter: blur(10px);
+      border-radius: 30px;
+      margin: 40px;box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    {% elsif block.settings.layout == 'image-left' %}
+      background: {{ block.settings.content_background }};
+      border-radius: 50px 0 0 50px;
+      margin-left: -30px;
+      box-shadow: -20px 0 40px rgba(0, 0, 0, 0.1);
+    {% elsif block.settings.layout == 'image-right' %}
+      background: {{ block.settings.content_background }};
+      border-radius: 0 50px 50px 0;
+      margin-right: -30px;
+      box-shadow: 20px 0 40px rgba(0, 0, 0, 0.1);
+    {% endif %}
+    text-align: {{ block.settings.text_alignment }};
+    opacity: 0;
+    transform: {% if block.settings.animation_direction == 'up' %}translateY(50px){% elsif block.settings.animation_direction == 'down' %}translateY(-50px){% elsif block.settings.animation_direction == 'left' %}translateX(50px){% else %}translateX(-50px){% endif %};
+    transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .ai-about-content-{{ ai_gen_id }}.animate {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .ai-about-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0 0 20px 0;
+    font-weight: 700;
+    line-height: 1.2;
+    opacity: 0;
+    transform: {% if block.settings.animation_direction == 'up' %}translateY(30px){% elsif block.settings.animation_direction == 'down' %}translateY(-30px){% elsif block.settings.animation_direction == 'left' %}translateX(30px){% else %}translateX(-30px){% endif %};
+    transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s;
+  }
+
+  .ai-about-content-{{ ai_gen_id }}.animate .ai-about-title-{{ ai_gen_id }} {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .ai-about-text-{{ ai_gen_id }} {
+    font-size: {{ block.settings.text_size }}px;
+    color: {{ block.settings.text_color }};
+    line-height: 1.6;
+    margin: 0 0 30px 0;
+    opacity: 0;
+    transform: {% if block.settings.animation_direction == 'up' %}translateY(30px){% elsif block.settings.animation_direction == 'down' %}translateY(-30px){% elsif block.settings.animation_direction == 'left' %}translateX(30px){% else %}translateX(-30px){% endif %};
+    transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.4s;
+  }
+
+  .ai-about-content-{{ ai_gen_id }}.animate .ai-about-text-{{ ai_gen_id }} {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .ai-about-buttons-{{ ai_gen_id }} {
+    display: flex;
+    gap: 15px;
+    {% if block.settings.text_alignment == 'center' %}
+      justify-content: center;
+    {% elsif block.settings.text_alignment == 'right' %}
+      justify-content: flex-end;
+    {% else %}
+      justify-content: flex-start;
+    {% endif %}
+    flex-wrap: wrap;
+    opacity: 0;
+    transform: {% if block.settings.animation_direction == 'up' %}translateY(30px){% elsif block.settings.animation_direction == 'down' %}translateY(-30px){% elsif block.settings.animation_direction == 'left' %}translateX(30px){% else %}translateX(-30px){% endif %};
+    transition: all 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.6s;
+  }
+
+  .ai-about-content-{{ ai_gen_id }}.animate .ai-about-buttons-{{ ai_gen_id }} {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+
+  .ai-about-button-{{ ai_gen_id }} {
+    display: inline-flex;
+    align-items: center;
+    padding: 15px 30px;
+    background: {{ block.settings.button_background }};
+    color: {{ block.settings.button_text_color }};
+    text-decoration: none;
+    border-radius: 50px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    border: 2px solid {{ block.settings.button_background }};
+  }
+
+  .ai-about-button-{{ ai_gen_id }}:hover {
+    background: {{ block.settings.button_hover_background }};
+    color: {{ block.settings.button_hover_text_color }};
+    border-color: {{ block.settings.button_hover_background }};
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-about-button-secondary-{{ ai_gen_id }} {
+    background: transparent;
+    color: {{ block.settings.secondary_button_text_color }};
+    border-color: {{ block.settings.secondary_button_text_color }};
+  }
+
+  .ai-about-button-secondary-{{ ai_gen_id }}:hover {
+    background: {{ block.settings.secondary_button_text_color }};
+    color: {{ block.settings.content_background }};
+    border-color: {{ block.settings.secondary_button_text_color }};
+  }
+
+  @media screen and (max-width: 768px) {
+    .ai-about-container-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+      gap: 0;
+      padding: 0 15px;
+    }
+
+    .ai-about-image-wrapper-{{ ai_gen_id }} {
+      {% if block.settings.layout != 'overlay' %}
+        order: {% if block.settings.mobile_image_position == 'top' %}1{% else %}2{% endif %};
+        height: {{ block.settings.mobile_image_height }}vh;
+        min-height: 250px;
+      {% endif %}
+    }
+
+    .ai-about-image-{{ ai_gen_id }},
+    .ai-about-image-placeholder-{{ ai_gen_id }} {
+      border-radius: 20px;
+    }
+
+    .ai-about-content-{{ ai_gen_id }} {
+      {% if block.settings.layout != 'overlay' %}
+        order: {% if block.settings.mobile_image_position == 'top' %}2{% else %}1{% endif %};
+      {% endif %}
+      padding: 40px 30px;
+      margin: 0;
+      {% if block.settings.layout != 'overlay' %}
+        background: {{ block.settings.content_background }};
+        border-radius: 20px;
+        {% if block.settings.mobile_image_position == 'top' %}
+          margin-top: -30px;
+        {% else %}
+          margin-bottom: -30px;
+        {% endif %}
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      {% endif %}
+    }
+
+    .ai-about-title-{{ ai_gen_id }} {
+      font-size: {{ block.settings.title_size | times: 0.8 }}px;
+    }
+
+    .ai-about-text-{{ ai_gen_id }} {
+      font-size: {{ block.settings.text_size | times: 0.9 }}px;
+    }
+
+    .ai-about-buttons-{{ ai_gen_id }} {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .ai-about-button-{{ ai_gen_id }} {
+      justify-content: center;
+      text-align: center;
+    }
+  }
+{% endstyle %}
+
+<about-section-{{ ai_gen_id }}
+  class="ai-about-section-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ai-about-container-{{ ai_gen_id }}">
+    {% if block.settings.layout != 'overlay' %}
+      <div class="ai-about-image-wrapper-{{ ai_gen_id }}">
+        {% if block.settings.image %}
+          <img
+            src="{{ block.settings.image | image_url: width: 1200 }}"
+            alt="{{ block.settings.image.alt | escape }}"
+            class="ai-about-image-{{ ai_gen_id }}"
+            loading="lazy"
+            width="{{ block.settings.image.width }}"
+            height="{{ block.settings.image.height }}"
+          >
+        {% else %}
+          <div class="ai-about-image-placeholder-{{ ai_gen_id }}">
+            {{ 'hero-apparel-1' | placeholder_svg_tag }}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <div class="ai-about-content-{{ ai_gen_id }}">
+      {% if block.settings.layout == 'overlay' %}
+        <div class="ai-about-image-wrapper-{{ ai_gen_id }}">
+          {% if block.settings.image %}
+            <img
+              src="{{ block.settings.image | image_url: width: 1600 }}"
+              alt="{{ block.settings.image.alt | escape }}"
+              class="ai-about-image-{{ ai_gen_id }}"
+              loading="lazy"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+            >
+          {% else %}
+            <div class="ai-about-image-placeholder-{{ ai_gen_id }}">
+              {{ 'hero-apparel-1' | placeholder_svg_tag }}
+            </div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if block.settings.title != blank %}
+        <h2 class="ai-about-title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+      {% endif %}
+
+      {% if block.settings.text != blank %}
+        <div class="ai-about-text-{{ ai_gen_id }}">{{ block.settings.text }}</div>
+      {% endif %}
+
+      {% if block.settings.button_text != blank or block.settings.secondary_button_text != blank %}
+        <div class="ai-about-buttons-{{ ai_gen_id }}">
+          {% if block.settings.button_text != blank %}
+            <a
+              href="{{ block.settings.button_link | default: '#' }}"
+              class="ai-about-button-{{ ai_gen_id }}"
+            >
+              {{ block.settings.button_text }}
+            </a>
+          {% endif %}
+          {% if block.settings.secondary_button_text != blank %}
+            <a
+              href="{{ block.settings.secondary_button_link | default: '#' }}"
+              class="ai-about-button-{{ ai_gen_id }} ai-about-button-secondary-{{ ai_gen_id }}"
+            >
+              {{ block.settings.secondary_button_text }}
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</about-section-{{ ai_gen_id }}><script>
+  (function() {
+    class AboutSection{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.observer = null;
+      }
+
+      connectedCallback() {
+        this.setupIntersectionObserver();
+      }
+
+      disconnectedCallback() {
+        if (this.observer) {
+          this.observer.disconnect();
+        }
+      }
+
+      setupIntersectionObserver() {
+        const content = this.querySelector('.ai-about-content-{{ ai_gen_id }}');
+        if (!content) return;
+
+        this.observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('animate');
+              this.observer.unobserve(entry.target);
+            }
+          });
+        }, {
+          threshold: 0.2,
+          rootMargin: '0px 0px -50px 0px'
+        });
+
+        this.observer.observe(content);
+      }
+    }
+
+    customElements.define('about-section-{{ ai_gen_id }}', AboutSection{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "About Us Section",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout style",
+      "options": [
+        {
+          "value": "image-left",
+          "label": "Image left, text right"
+        },
+        {
+          "value": "image-right",
+          "label": "Image right, text left"
+        },
+        {
+          "value": "overlay",
+          "label": "Text overlay on image"
+        }
+      ],
+      "default": "image-left"
+    },
+    {
+      "type": "range",
+      "id": "section_height",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "vh",
+      "label": "Section height",
+      "default": 80
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "min": 40,
+      "max": 80,
+      "step": 5,
+      "unit": "vh",
+      "label": "Image height",
+      "default": 60
+    },
+    {
+      "type": "header",
+      "content": "Image"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image"
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "About Our Story"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>We are passionate about creating exceptional experiences that bring people together. Our journey began with a simple idea and has grown into something beautiful that we're proud to share with you.</p>"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Buttons"
+    },
+    {
+      "type": "text",
+      "id": "button_text",
+      "label": "Primary button text"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_button_text",
+      "label": "Secondary button text"
+    },
+    {
+      "type": "url",
+      "id": "secondary_button_link",
+      "label": "Secondary button link"
+    },
+    {
+      "type": "header",
+      "content": "Animation"
+    },
+    {
+      "type": "select",
+      "id": "animation_direction",
+      "label": "Animation direction",
+      "options": [
+        {
+          "value": "up",
+          "label": "Slide up"
+        },
+        {
+          "value": "down",
+          "label": "Slide down"
+        },
+        {
+          "value": "left",
+          "label": "Slide from left"
+        },
+        {
+          "value": "right",
+          "label": "Slide from right"
+        }
+      ],
+      "default": "up"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Settings"
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_position",
+      "label": "Mobile image position",
+      "options": [
+        {
+          "value": "top",
+          "label": "Top"
+        },
+        {
+          "value": "bottom",
+          "label": "Bottom"
+        }
+      ],
+      "default": "top"
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_height",
+      "min": 30,
+      "max": 60,
+      "step": 5,
+      "unit": "vh",
+      "label": "Mobile image height",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 24,
+      "max": 72,
+      "step": 2,
+      "unit": "px",
+      "label": "Title size",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "min": 14,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Text size",
+      "default": 18
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "content_background",
+      "label": "Content background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "button_background",
+      "label": "Primary button background",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "button_text_color",
+      "label": "Primary button text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_background",
+      "label": "Primary button hover background",
+      "default": "#333333"
+    },
+    {
+      "type": "color",
+      "id": "button_hover_text_color",
+      "label": "Primary button hover text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "secondary_button_text_color",
+      "label": "Secondary button color",
+      "default": "#000000"
+    }
+  ],
+  "presets": [
+    {
+      "name": "About Us Section"
+    }
+  ]
+}
+{% endschema %}
