@@ -1,0 +1,59 @@
+{
+  "sections": {
+    "editorial_hero": {
+      "type": "custom-liquid",
+      "name": "Editorial Hero",
+      "settings": {
+        "custom_liquid": "<!-- Premium Editorial Hero Section -->\n<div class=\"article-editorial-hero\">\n  <div class=\"article-editorial-hero__label\">INSPIRASJON</div>\n  <h1 class=\"article-editorial-hero__title\">Lucca: byen bak uttrykket</h1>\n  <p class=\"article-editorial-hero__subheading\">Hvordan en toskansk by med tidløs arkitektur inspirerte designfilosofien bak Luca & Luce solbriller.</p>\n  <div class=\"article-editorial-hero__divider\"></div>\n</div>\n\n<style>\n  .article-editorial-hero { max-width: 900px; margin: 0 auto; padding: 5rem 2rem 3rem; text-align: center; }\n  .article-editorial-hero__label { font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: #14382E; font-weight: 500; margin-bottom: 1.5rem; opacity: 0.8; animation: fadeUp 0.8s ease-out 0.1s both; }\n  .article-editorial-hero__title { font-size: clamp(2rem, 5vw, 3.5rem); font-weight: 300; letter-spacing: -0.02em; color: #14382E; margin: 0 0 1.5rem; line-height: 1.1; font-family: var(--font-heading-family, serif); animation: fadeUp 0.8s ease-out 0.2s both; }\n  .article-editorial-hero__subheading { font-size: 1.1rem; line-height: 1.6; color: #666; margin: 0 0 2.5rem; font-weight: 400; animation: fadeUp 0.8s ease-out 0.3s both; }\n  .article-editorial-hero__divider { height: 1px; background: linear-gradient(to right, transparent, #14382E 20%, #14382E 80%, transparent); margin-top: 2rem; animation: fadeUp 0.8s ease-out 0.4s both; }\n  @media (max-width: 749px) { .article-editorial-hero { padding: 3rem 1.5rem 2rem; } .article-editorial-hero__title { margin-bottom: 1rem; } .article-editorial-hero__subheading { font-size: 1rem; margin-bottom: 1.5rem; } }\n  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }\n  @media (prefers-reduced-motion: reduce) { .article-editorial-hero__label, .article-editorial-hero__title, .article-editorial-hero__subheading, .article-editorial-hero__divider { animation: none; } }\n</style>"
+      }
+    },
+    "editorial_featured_image": {
+      "type": "custom-liquid",
+      "name": "Featured Image",
+      "settings": {
+        "custom_liquid": "<!-- Featured Image Section -->\n<div class=\"article-featured-image\">\n  <img src=\"shopify://shop_images/IMG_0504.jpg\" alt=\"Luca &amp; Luce solbriller inspirert av Lucca i Toscana\" class=\"article-featured-image__img\" />\n</div>\n\n<style>\n  .article-featured-image { width: 100%; padding-bottom: 3rem; }\n  .article-featured-image__img { display: block; width: 100%; height: auto; }\n</style>"
+      }
+    },
+    "editorial_intro": {
+      "type": "custom-liquid",
+      "name": "Editorial Intro",
+      "settings": {
+        "custom_liquid": "<!-- Editorial Intro with Pull Quote -->\n<div class=\"article-editorial-intro\">\n  <div class=\"article-editorial-intro__content\">\n    <p class=\"article-editorial-intro__lead\">Det begynte ikke med en trend. Det begynte med en følelse av form.</p>\n    <div class=\"article-editorial-intro__quote-wrapper\">\n      <blockquote class=\"article-editorial-intro__quote\">En italiensk formsans. Et norsk blikk. En solbrille laget for lys, rytme og ro.</blockquote>\n    </div>\n    <div class=\"article-editorial-intro__divider\"></div>\n  </div>\n</div>\n\n<style>\n  .article-editorial-intro { max-width: 900px; margin: 0 auto; padding: 3rem 2rem; }\n  .article-editorial-intro__content { text-align: center; }\n  .article-editorial-intro__lead { font-size: 1.2rem; line-height: 1.7; color: #333; margin: 0 0 2rem; font-weight: 400; animation: fadeUp 0.8s ease-out 0.2s both; }\n  .article-editorial-intro__quote-wrapper { margin: 2rem 0; }\n  .article-editorial-intro__quote { font-size: 1.3rem; font-style: italic; line-height: 1.7; color: #14382E; margin: 0; padding: 2rem 1rem; font-weight: 300; letter-spacing: -0.01em; animation: fadeUp 0.8s ease-out 0.3s both; }\n  .article-editorial-intro__divider { height: 1px; background: linear-gradient(to right, transparent, #E0E0E0 20%, #E0E0E0 80%, transparent); margin: 2.5rem 0 0; animation: fadeUp 0.8s ease-out 0.4s both; }\n  @media (max-width: 749px) { .article-editorial-intro { padding: 2rem 1.5rem; } .article-editorial-intro__lead { font-size: 1.05rem; margin-bottom: 1.5rem; } .article-editorial-intro__quote { font-size: 1.15rem; padding: 1.5rem 1rem; } }\n  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }\n  @media (prefers-reduced-motion: reduce) { .article-editorial-intro__lead, .article-editorial-intro__quote, .article-editorial-intro__divider { animation: none; } }\n</style>"
+      }
+    },
+    "main": {
+      "type": "main-blog-post",
+      "blocks": {
+        "blog-post-content": {
+          "type": "_blog-post-content",
+          "static": true,
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "blog-post-content"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "gap": 0,
+        "color_scheme": "",
+        "padding-block-start": 3,
+        "padding-block-end": 3
+      }
+    },
+    "editorial_cta": {
+      "type": "custom-liquid",
+      "name": "Editorial CTA",
+      "settings": {
+        "custom_liquid": "<!-- Editorial CTA Section -->\n<div class=\"article-editorial-cta\">\n  <div class=\"article-editorial-cta__divider\"></div>\n  <div class=\"article-editorial-cta__content\">\n    <h2 class=\"article-editorial-cta__heading\">Oppdag Luca Costa</h2>\n    <p class=\"article-editorial-cta__description\">Solbrillen inspirert av balanse, lys og tidløs form.</p>\n    <div class=\"article-editorial-cta__buttons\">\n      <a href=\"/products/luca-costa\" class=\"article-editorial-cta__button article-editorial-cta__button--primary\">Se Luca Costa</a>\n      <a href=\"/products/luca-costa-marrone\" class=\"article-editorial-cta__button article-editorial-cta__button--secondary\">Luca Costa Marrone</a>\n    </div>\n  </div>\n</div>\n\n<style>\n  .article-editorial-cta { max-width: 900px; margin: 0 auto; padding: 3rem 2rem 5rem; text-align: center; }\n  .article-editorial-cta__divider { height: 1px; background: linear-gradient(to right, transparent, #14382E 20%, #14382E 80%, transparent); margin-bottom: 3rem; animation: fadeUp 0.8s ease-out 0.2s both; }\n  .article-editorial-cta__content { animation: fadeUp 0.8s ease-out 0.3s both; }\n  .article-editorial-cta__heading { font-size: 2rem; font-weight: 300; letter-spacing: -0.01em; color: #14382E; margin: 0 0 1rem; font-family: var(--font-heading-family, serif); line-height: 1.2; }\n  .article-editorial-cta__description { font-size: 1.1rem; color: #666; margin: 0 0 2.5rem; font-weight: 400; line-height: 1.6; }\n  .article-editorial-cta__buttons { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }\n  .article-editorial-cta__button { padding: 0.875rem 2.5rem; font-size: 0.95rem; letter-spacing: 0.05em; text-decoration: none; transition: all 0.3s ease-out; border: 1px solid #14382E; font-weight: 500; display: inline-block; }\n  .article-editorial-cta__button--primary { background: #14382E; color: #fff; }\n  .article-editorial-cta__button--primary:hover { background: #0f2820; border-color: #0f2820; transform: translateY(-2px); }\n  .article-editorial-cta__button--secondary { background: transparent; color: #14382E; }\n  .article-editorial-cta__button--secondary:hover { background: #14382E; color: #fff; transform: translateY(-2px); }\n  @media (max-width: 749px) { .article-editorial-cta { padding: 2rem 1.5rem 3rem; } .article-editorial-cta__divider { margin-bottom: 2rem; } .article-editorial-cta__heading { font-size: 1.5rem; margin-bottom: 0.75rem; } .article-editorial-cta__description { font-size: 1rem; margin-bottom: 1.5rem; } .article-editorial-cta__buttons { flex-direction: column; gap: 0.75rem; } .article-editorial-cta__button { width: 100%; } }\n  @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }\n  @media (prefers-reduced-motion: reduce) { .article-editorial-cta__divider, .article-editorial-cta__content { animation: none; } .article-editorial-cta__button { transition: none; } }\n</style>"
+      }
+    }
+  },
+  "order": [
+    "editorial_hero",
+    "editorial_featured_image",
+    "editorial_intro",
+    "main",
+    "editorial_cta"
+  ]
+}

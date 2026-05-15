@@ -74,11 +74,21 @@
             "url": "shopify://blogs/why-old-school-glasses-is-the-new-modern-2/why-old-school-glasses-is-the-new-modern"
           }
         }
+        ,"slide_lucca": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/IMG_0504.jpg",
+            "label": "Inspirasjon",
+            "title": "Lucca: byen bak uttrykket",
+            "url": "shopify://blogs/nyheter/lucca-toscana-inspirasjon-luca-luce-solbriller"
+          }
+        }
       },
       "block_order": [
         "slide_rGLCVP",
         "slide_QBWHee",
-        "slide_hacjzB"
+        "slide_hacjzB",
+        "slide_lucca"
       ],
       "name": "Magasin slider",
       "settings": {}
