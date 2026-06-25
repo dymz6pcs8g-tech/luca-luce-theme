@@ -9,509 +9,145 @@
  */
 {
   "sections": {
-    "main": {
-      "type": "product-information",
-      "blocks": {
-        "wally_trust_reviews_widget_block_KWF4BQ": {
-          "type": "shopify://apps/wally-trust-reviews/blocks/widget-block/30f84427-9a60-4e14-bf6d-b6fb78059417",
-          "settings": {
-            "widgetId": "69de93e9616da6001467d313"
-          }
-        },
-        "media-gallery": {
-          "type": "_product-media-gallery",
-          "static": true,
-          "settings": {
-            "media_presentation": "grid",
-            "media_columns": "two",
-            "image_gap": 1,
-            "large_first_image": true,
-            "icons_style": "none",
-            "slideshow_controls_style": "counter",
-            "slideshow_mobile_controls_style": "dots",
-            "thumbnail_position": "bottom",
-            "thumbnail_width": 44,
-            "aspect_ratio": "1",
-            "constrain_to_viewport": false,
-            "media_fit": "cover",
-            "media_radius": 0,
-            "extend_media": true,
-            "zoom": true,
-            "video_loop": false,
-            "hide_variants": false,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {}
-        },
-        "product-details": {
-          "type": "_product-details",
-          "static": true,
-          "settings": {
-            "width": "custom",
-            "custom_width": 90,
-            "width_mobile": "fill",
-            "custom_width_mobile": 100,
-            "height": "fit",
-            "details_position": "flex-start",
-            "gap": 12,
-            "sticky_details_desktop": true,
-            "inherit_color_scheme": true,
-            "color_scheme": "",
-            "background_media": "none",
-            "video_position": "cover",
-            "background_image_position": "cover",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 16,
-            "padding-block-end": 36,
-            "padding-inline-start": 12,
-            "padding-inline-end": 12
-          },
-          "blocks": {
-            "heading_m7KmQQ": {
-              "type": "text",
-              "settings": {
-                "text": "<h1>{{ closest.product.title }}</h1>",
-                "width": "100%",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "h4",
-                "font": "var(--font-primary--family)",
-                "font_size": "",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "color": "",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "price_a7krng": {
-              "type": "price",
-              "settings": {
-                "show_sale_price_first": true,
-                "show_installments": true,
-                "show_tax_info": false,
-                "type_preset": "h4",
-                "width": "100%",
-                "alignment": "left",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "color": "var(--color-foreground)",
-                "padding-block-start": 4,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "trustpilot_rating_block": {
-              "type": "_trustpilot-rating",
-              "settings": {}
-            },
-            "product_description_TCVxUn": {
-              "type": "product-description",
-              "name": "t:names.product_description",
-              "settings": {
-                "text": "{{ closest.product.description }}",
-                "width": "fit-content",
-                "max_width": "normal",
-                "alignment": "left",
-                "type_preset": "rte",
-                "font": "var(--font-body--family)",
-                "font_size": "1rem",
-                "line_height": "normal",
-                "letter_spacing": "normal",
-                "case": "none",
-                "wrap": "pretty",
-                "color": "var(--color-foreground)",
-                "background": false,
-                "background_color": "#00000026",
-                "corner_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "variant_picker_R3rGDr": {
-              "type": "variant-picker",
-              "settings": {
-                "variant_style": "dropdowns",
-                "show_swatches": true,
-                "alignment": "left",
-                "padding-block-start": 12,
-                "padding-block-end": 24,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "buy_buttons_eYQEYi": {
-              "type": "buy-buttons",
-              "settings": {
-                "stacking": false,
-                "show_pickup_availability": true,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {
-                "quantity": {
-                  "type": "quantity",
-                  "static": true,
-                  "settings": {},
-                  "blocks": {}
-                },
-                "add-to-cart": {
-                  "type": "add-to-cart",
-                  "static": true,
-                  "settings": {
-                    "style_class": "button-secondary"
-                  },
-                  "blocks": {}
-                },
-                "accelerated-checkout": {
-                  "type": "accelerated-checkout",
-                  "static": true,
-                  "settings": {},
-                  "blocks": {}
-                }
-              },
-              "block_order": []
-            }
-          },
-          "block_order": [
-            "heading_m7KmQQ",
-            "price_a7krng",
-            "trustpilot_rating_block",
-            "product_description_TCVxUn",
-            "variant_picker_R3rGDr",
-            "buy_buttons_eYQEYi"
-          ]
-        }
-      },
-      "block_order": [
-        "wally_trust_reviews_widget_block_KWF4BQ"
-      ],
+    "product_hero": {
+      "type": "ll-product-hero",
       "settings": {
-        "content_width": "content-center-aligned",
-        "desktop_media_position": "left",
-        "equal_columns": false,
-        "limit_details_width": false,
-        "gap": 8,
-        "color_scheme": "scheme-1",
-        "padding-block-start": 0,
-        "padding-block-end": 0
+        "eyebrow": "Aviator · Kolleksjon SS '26",
+        "title_line1": "Luca Costa",
+        "title_line2": "Solbriller.",
+        "subtitle": "Laidback. Luxurious.",
+        "review_score": "4,5",
+        "review_count": "20",
+        "description": "En klassisk aviator i lett acetat med dype, mørke glass og subtile gull-detaljer ved tinningen. Tidløs og skarp — fra morgen til kveld.",
+        "spec_glass": "Polarisert UV400",
+        "spec_weight": "26 gram",
+        "spec_size": "55–16–145",
+        "spec_case": "Inkludert",
+        "btn_text": "Legg i handlekurv",
+        "klarna_text": "eller del på 4 betalinger à 299,75 kr — rentefritt",
+        "trust_1": "Frakt 3-5 virkedager",
+        "trust_2": "14 dagers retur",
+        "trust_3": "2 års garanti",
+        "presale_enabled": true,
+        "presale_text": "Pre sale - Vi leverer etter 14.06.2026.",
+        "acc1_title": "Om produktet",
+        "acc1_body": "Luca Costa er designet for deg som vil ha tidløs eleganse, lett komfort og et eksklusivt uttrykk gjennom hele dagen. Den rene aviator-formen, de dype glassene og de subtile gulldetaljene skaper en balansert kombinasjon av mystikk, luksus og funksjon.",
+        "acc2_title": "Glass",
+        "acc2_body": "TAC-linse · Polariserte – reduserer reflekser fra vann, snø og asfalt · 100 % UV-beskyttelse (UVA og UVB) · Ripebeskyttet overflate for bedre holdbarhet",
+        "acc3_title": "Ordre og levering",
+        "acc3_body": "Vi behandler alle ordre innen 1–3 virkedager. Du får e-post med sporingsinfo så snart pakken er sendt.",
+        "acc4_title": "Retur",
+        "acc4_body": "Du har 14 dagers angrerett. For å få godkjent retur må produktet være ubrukt og i original innpakning."
       }
     },
-    "divider_CxU3Cc": {
-      "type": "divider",
-      "name": "t:names.divider_section",
+    "usp_marquee": {
+      "type": "ll-usp-marquee",
       "settings": {
-        "color_scheme": "",
-        "section_width": "full-width",
-        "thickness": 1,
-        "corner_radius": "square",
-        "width_percent": 100,
-        "alignment_horizontal": "center",
-        "padding-block-start": 16,
-        "padding-block-end": 16
+        "enabled": true,
+        "items": "POLARISERTE UV400-GLASS | DESIGNET I OSLO | 26 GRAM | TAC-LINSER | 14 DAGERS RETUR | FRAKT 3-5 virkedager",
+        "text_color": "#e5c758",
+        "bg_color": "#0c241d"
       }
     },
-    "product_recommendations_iA6pyd": {
-      "type": "product-recommendations",
-      "blocks": {
-        "static-product-card": {
-          "type": "_product-card",
-          "name": "t:names.product_card",
-          "static": true,
-          "settings": {
-            "product_card_gap": 0,
-            "inherit_color_scheme": false,
-            "color_scheme": "scheme-2",
-            "border": "none",
-            "border_width": 1,
-            "border_opacity": 100,
-            "border_radius": 0,
-            "padding-block-start": 0,
-            "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
-          },
-          "blocks": {
-            "product_card_gallery_8xaiqA": {
-              "type": "_product-card-gallery",
-              "name": "t:names.product_card_media",
-              "settings": {
-                "image_ratio": "square",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "padding-block-start": 0,
-                "padding-block-end": 0,
-                "padding-inline-start": 0,
-                "padding-inline-end": 0
-              },
-              "blocks": {}
-            },
-            "group_7YP4cy": {
-              "type": "_product-card-group",
-              "name": "t:names.group",
-              "settings": {
-                "link": "",
-                "open_in_new_tab": false,
-                "content_direction": "column",
-                "vertical_on_mobile": true,
-                "horizontal_alignment": "space-between",
-                "vertical_alignment": "flex-start",
-                "align_baseline": false,
-                "horizontal_alignment_flex_direction_column": "flex-start",
-                "vertical_alignment_flex_direction_column": "space-between",
-                "gap": 4,
-                "width": "fill",
-                "custom_width": 100,
-                "width_mobile": "fill",
-                "custom_width_mobile": 100,
-                "height": "fit",
-                "custom_height": 100,
-                "inherit_color_scheme": true,
-                "color_scheme": "scheme-2",
-                "background_media": "none",
-                "video_position": "cover",
-                "background_image_position": "cover",
-                "border": "none",
-                "border_width": 1,
-                "border_opacity": 100,
-                "border_radius": 0,
-                "toggle_overlay": false,
-                "overlay_color": "#00000026",
-                "overlay_style": "solid",
-                "gradient_direction": "to top",
-                "padding-block-start": 12,
-                "padding-block-end": 12,
-                "padding-inline-start": 12,
-                "padding-inline-end": 12
-              },
-              "blocks": {
-                "group_3RWczc": {
-                  "type": "_product-card-group",
-                  "name": "t:names.group",
-                  "settings": {
-                    "link": "",
-                    "open_in_new_tab": false,
-                    "content_direction": "row",
-                    "vertical_on_mobile": true,
-                    "horizontal_alignment": "space-between",
-                    "vertical_alignment": "center",
-                    "align_baseline": false,
-                    "horizontal_alignment_flex_direction_column": "flex-start",
-                    "vertical_alignment_flex_direction_column": "flex-start",
-                    "gap": 8,
-                    "width": "fill",
-                    "custom_width": 75,
-                    "width_mobile": "fill",
-                    "custom_width_mobile": 75,
-                    "height": "fit",
-                    "custom_height": 100,
-                    "inherit_color_scheme": true,
-                    "color_scheme": "",
-                    "background_media": "none",
-                    "video_position": "cover",
-                    "background_image_position": "cover",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_radius": 0,
-                    "toggle_overlay": false,
-                    "overlay_color": "#00000026",
-                    "overlay_style": "solid",
-                    "gradient_direction": "to top",
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {
-                    "product_title_wWUJwp": {
-                      "type": "product-title",
-                      "name": "t:names.product_title",
-                      "settings": {
-                        "width": "fit-content",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "h5",
-                        "font": "var(--font-body--family)",
-                        "font_size": "1rem",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "wrap": "pretty",
-                        "color": "var(--color-foreground)",
-                        "background": false,
-                        "background_color": "#00000026",
-                        "corner_radius": 0,
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
-                      },
-                      "blocks": {}
-                    },
-                    "price_NpRMFV": {
-                      "type": "price",
-                      "name": "t:names.product_price",
-                      "settings": {
-                        "show_sale_price_first": true,
-                        "show_installments": false,
-                        "show_tax_info": false,
-                        "type_preset": "paragraph",
-                        "width": "fit-content",
-                        "alignment": "right",
-                        "font": "var(--font-body--family)",
-                        "font_size": "1rem",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "color": "var(--color-foreground)",
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
-                      },
-                      "blocks": {}
-                    }
-                  },
-                  "block_order": [
-                    "product_title_wWUJwp",
-                    "price_NpRMFV"
-                  ]
-                },
-                "group_HTthnM": {
-                  "type": "_product-card-group",
-                  "name": "t:names.group",
-                  "settings": {
-                    "link": "",
-                    "open_in_new_tab": false,
-                    "content_direction": "column",
-                    "vertical_on_mobile": true,
-                    "horizontal_alignment": "flex-start",
-                    "vertical_alignment": "center",
-                    "align_baseline": false,
-                    "horizontal_alignment_flex_direction_column": "flex-start",
-                    "vertical_alignment_flex_direction_column": "flex-start",
-                    "gap": 12,
-                    "width": "fill",
-                    "custom_width": 100,
-                    "width_mobile": "custom",
-                    "custom_width_mobile": 25,
-                    "height": "fit",
-                    "custom_height": 100,
-                    "inherit_color_scheme": true,
-                    "color_scheme": "",
-                    "background_media": "none",
-                    "video_position": "cover",
-                    "background_image_position": "cover",
-                    "border": "none",
-                    "border_width": 1,
-                    "border_opacity": 100,
-                    "border_radius": 0,
-                    "toggle_overlay": false,
-                    "overlay_color": "#00000026",
-                    "overlay_style": "solid",
-                    "gradient_direction": "to top",
-                    "padding-block-start": 0,
-                    "padding-block-end": 0,
-                    "padding-inline-start": 0,
-                    "padding-inline-end": 0
-                  },
-                  "blocks": {
-                    "text_Dj8eVT": {
-                      "type": "text",
-                      "name": "t:names.text",
-                      "settings": {
-                        "text": "<p>{{ closest.product.metafields.descriptors.subtitle.value }}</p>",
-                        "width": "100%",
-                        "max_width": "normal",
-                        "alignment": "left",
-                        "type_preset": "custom",
-                        "font": "var(--font-primary--family)",
-                        "font_size": "var(--font-size--body-md)",
-                        "line_height": "normal",
-                        "letter_spacing": "normal",
-                        "case": "none",
-                        "wrap": "pretty",
-                        "color": "",
-                        "background": false,
-                        "background_color": "#00000026",
-                        "corner_radius": 0,
-                        "padding-block-start": 0,
-                        "padding-block-end": 0,
-                        "padding-inline-start": 0,
-                        "padding-inline-end": 0
-                      },
-                      "blocks": {}
-                    }
-                  },
-                  "block_order": [
-                    "text_Dj8eVT"
-                  ]
-                }
-              },
-              "block_order": [
-                "group_3RWczc",
-                "group_HTthnM"
-              ]
-            }
-          },
-          "block_order": [
-            "product_card_gallery_8xaiqA",
-            "group_7YP4cy"
-          ]
-        }
-      },
-      "name": "t:names.product_recommendations",
+    "editorial": {
+      "type": "ll-editorial-detail",
       "settings": {
-        "product": "{{ closest.product }}",
-        "recommendation_type": "related",
-        "layout_type": "grid",
-        "carousel_on_mobile": false,
-        "max_products": 6,
-        "columns": 3,
-        "mobile_columns": "1",
-        "columns_gap": 1,
-        "rows_gap": 2,
-        "icons_style": "arrow",
-        "icons_shape": "none",
-        "section_width": "full-width",
-        "gap": 0,
-        "color_scheme": "scheme-1",
-        "padding-block-start": 1,
-        "padding-block-end": 1
+        "enabled": true,
+        "image": "shopify://shop_images/DSC5773.jpg",
+        "eyebrow": "Detaljen",
+        "heading": "Et gull-emblem som nesten ikke synes — før sola treffer.",
+        "caption": "FOTO · OSLO 2025"
+      }
+    },
+    "specs": {
+      "type": "ll-specs",
+      "settings": {
+        "heading": "Spesifikasjoner, i bunn og grunn.",
+        "reference": "REF. LL-CST-2026",
+        "spec_label_1": "Materiale",
+        "spec_value_1": "Acetat",
+        "spec_description_1": "Høypolert for en luksuriøs finish.",
+        "spec_label_2": "Linse",
+        "spec_value_2": "TAC-linse",
+        "spec_description_2": "Polarisert UV400 for optimal beskyttelse.",
+        "spec_label_3": "Størrelse",
+        "spec_value_3": "55–16–145",
+        "spec_description_3": "Passer de fleste ansiktsformer.",
+        "spec_label_4": "Finish",
+        "spec_value_4": "Shiny",
+        "spec_description_4": "Subtil glød med høy kvalitet.",
+        "spec_label_5": "Vekt",
+        "spec_value_5": "26 gram",
+        "spec_description_5": "Lett og balansert for hele dagen.",
+        "spec_label_6": "Etui",
+        "spec_value_6": "Inkludert",
+        "spec_description_6": "Skreddersydd for stil og beskyttelse.",
+        "included_text": "Inkludert i kjøpet: Etui · Pusseklut"
+      }
+    },
+    "worn_by": {
+      "type": "ll-worn-by",
+      "settings": {
+        "image": "shopify://shop_images/DSC6717.jpg",
+        "eyebrow": "Som de bæres",
+        "quote": "Meget gode solbriller, oser kvalitet men allikevel lette og enkle å bruke. Veldig behagelige glass også; nettopp kjørt bil en uke i Italia og har vært helt suverene både bak rattet og på stranden. Prisen virker for meg å være vannvittig billig for produktet man får!",
+        "author": "Marius D.",
+        "author_meta": "5. okt. 2025",
+        "stars": 5,
+        "enabled": true
+      }
+    },
+    "reviews": {
+      "type": "ll-reviews",
+      "settings": {
+        "heading_prefix": "4,5 / 5 — fra",
+        "heading_emphasis": "20 par øyne.",
+        "review_stars_1": 5,
+        "review_title_1": "Fantastisk gode solbriller",
+        "review_text_1": "Fantastisk gode solbriller! Ser bra ut og beskytter bra mot solen i tillegg. Liker spesielt godt de graderte glassene.\nGod kvalitet.",
+        "review_author_1": "Isak L.",
+        "review_date_1": "21. feb. 2026",
+        "review_stars_2": 5,
+        "review_title_2": "God service",
+        "review_text_2": "Sendte en mail for å høre da jeg ikke hadde hørt noe fra bestillingen, og uten noe frem og tilbake fikk jeg en telefon ikke lenge etterpå. ble møtt av en som var opptatt av og yte god service og uten problem løste vi saken\ntakk for god hjelp samt flotte briller.\nAnbefales!",
+        "review_author_2": "Tor O.",
+        "review_date_2": "14. apr. 2026",
+        "review_stars_3": 5,
+        "review_title_3": "Gjennomførte solbriller!",
+        "review_text_3": "Kjøpte de brune solbrillene og ble imponert over kvaliteten. Graderingen i glassene gjør dem behagelige å bruke over tid, spesielt i sterkt lys. De sitter godt og føles gjennomført. Kommer definitivt til å anbefale dem videre!",
+        "review_author_3": "Even T.",
+        "review_date_3": "2. mai 2026"
+      }
+    },
+    "related": {
+      "type": "ll-related-products",
+      "settings": {
+        "heading": "Også verdt et blikk.",
+        "link_url": "https://luca-luce.no/collections/var-kolleksjon",
+        "link_text": "Se alle produkter →"
+      }
+    },
+    "newsletter": {
+      "type": "ll-newsletter",
+      "disabled": true,
+      "settings": {
+        "heading_prefix": "Meld deg på",
+        "heading_emphasis": "vårt nyhetsbrev.",
+        "copy": "Få stylingtips, produktlanseringer og tidlig tilgang til nye kolleksjoner rett i innboksen.",
+        "button_text": "Meld på →",
+        "list_id": "",
+        "enabled": true
       }
     }
   },
   "order": [
-    "main",
-    "divider_CxU3Cc",
-    "product_recommendations_iA6pyd"
+    "product_hero",
+    "usp_marquee",
+    "editorial",
+    "specs",
+    "worn_by",
+    "reviews",
+    "related",
+    "newsletter"
   ]
 }

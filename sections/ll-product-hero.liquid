@@ -1,0 +1,263 @@
+{% assign current_variant = product.selected_or_first_available_variant %}
+
+<style>
+.ll-hero { padding: 70px 48px 96px; background: #fff; }
+.ll-hero-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 64px; align-items: start; }
+.ll-gallery { display: grid; grid-template-columns: 80px 1fr; gap: 18px; }
+.ll-thumbs { display: flex; flex-direction: column; gap: 8px; }
+.ll-thumb { width: 80px; height: 80px; border: 1px solid rgba(20,56,46,0.1); background: #fff; cursor: pointer; overflow: hidden; padding: 4px; flex-shrink: 0; }
+.ll-thumb.active { border-color: #14382E; }
+.ll-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ll-main-img-wrap { background: #fff; aspect-ratio: 1; display: grid; place-items: center; position: relative; overflow: hidden; }
+.ll-main-img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ll-img-label { position: absolute; top: 18px; left: 18px; font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #6a655a; }
+.ll-img-counter { position: absolute; bottom: 18px; right: 18px; font-family: 'Montserrat', sans-serif; font-size: 10px; letter-spacing: 0.18em; color: #6a655a; }
+.ll-buy { position: sticky; top: 100px; padding-top: 12px; }
+.ll-eyebrow { font-family: 'Montserrat', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: #A8862A; margin-bottom: 18px; }
+.ll-title { font-family: 'Playfair Display', Georgia, serif; font-size: 60px; line-height: 1; color: #14382E; font-weight: 500; letter-spacing: -0.005em; margin: 0 0 14px; text-transform: none; }
+.ll-title em { font-style: italic; color: #000; font-weight: 400; }
+.ll-subtitle { font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 18px; color: #6a655a; margin: 0 0 28px; }
+.ll-price-row { display: flex; align-items: baseline; gap: 18px; margin-bottom: 22px; padding-bottom: 22px; border-bottom: 1px solid rgba(20,56,46,0.1); flex-wrap: wrap; }
+.ll-price { font-family: 'Playfair Display', Georgia, serif; font-size: 36px; color: #000; font-weight: 500; }
+.ll-price-currency { font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 600; letter-spacing: 0.14em; color: #6a655a; margin-left: 4px; }
+.ll-reviews-inline { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; }
+.ll-stars { color: #D4AF37; letter-spacing: 2px; }
+.ll-review-score { font-size: 13px; font-family: 'Montserrat', sans-serif; color: #1a1a1a; }
+.ll-review-link { font-size: 12px; font-family: 'Montserrat', sans-serif; font-weight: 500; color: #14382E; text-decoration: underline; text-underline-offset: 3px; }
+.ll-presale-note { display: inline-flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; color: #8b1e1e; font-family: 'Montserrat', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 12px; margin-bottom: 24px; padding: 10px 14px; border: 1px solid rgba(139, 30, 30, 0.18); background: rgba(139, 30, 30, 0.05); border-radius: 999px; }
+.ll-description { font-size: 15px; line-height: 1.65; color: #1a1a1a; margin-bottom: 32px; max-width: 540px; }
+.ll-specs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 20px 0; border-top: 1px solid rgba(20,56,46,0.1); border-bottom: 1px solid rgba(20,56,46,0.1); margin-bottom: 32px; }
+.ll-spec-label { font-family: 'Montserrat', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #6a655a; margin-bottom: 8px; }
+.ll-spec-val { font-family: 'Playfair Display', Georgia, serif; font-size: 16px; color: #000; line-height: 1.25; }
+.ll-qty-row { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: stretch; margin-bottom: 14px; }
+.ll-qty { display: inline-flex; align-items: center; border: 1px solid #000; background: transparent; }
+.ll-qty button { color: #000; padding: 0 18px; font-size: 20px; background: none; border: none; cursor: pointer; line-height: 1; font-family: inherit; }
+.ll-qty-num { width: 34px; text-align: center; font-family: 'Playfair Display', Georgia, serif; font-size: 18px; }
+.ll-btn-buy { width: 100%; padding: 22px 32px; background: #14382E; color: #fff; font-family: 'Montserrat', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 12px; position: relative; overflow: hidden; transition: background .15s; }
+.ll-btn-buy:hover { background: #0c241d; }
+.ll-btn-buy::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: #D4AF37; }
+.ll-klarna { font-size: 13px; color: #6a655a; display: flex; align-items: center; gap: 8px; margin-bottom: 28px; flex-wrap: wrap; }
+.ll-klarna-badge { font-family: 'Montserrat', sans-serif; font-weight: 700; font-size: 11px; padding: 4px 8px; background: #FFA8C5; color: #1a1a1a; border-radius: 4px; }
+.ll-trust { display: grid; grid-template-columns: repeat(3, 1fr); padding: 20px 0; border-top: 1px solid rgba(20,56,46,0.1); border-bottom: 1px solid rgba(20,56,46,0.1); margin-bottom: 28px; }
+.ll-trust-item { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: #1a1a1a; font-family: 'Montserrat', sans-serif; }
+.ll-trust-icon { color: #A8862A; }
+.ll-accordion-row { border-bottom: 1px solid rgba(20,56,46,0.1); }
+.ll-accordion-row:first-child { border-top: 1px solid rgba(20,56,46,0.1); }
+.ll-accordion-btn { width: 100%; display: flex; justify-content: space-between; align-items: center; padding: 20px 0; font-family: 'Montserrat', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #000; background: none; border: none; cursor: pointer; }
+.ll-accordion-icon { color: #14382E; font-size: 18px; font-weight: 400; transition: transform .2s; display: inline-block; }
+.ll-accordion-icon.open { transform: rotate(45deg); }
+.ll-accordion-body { max-height: 0; overflow: hidden; transition: max-height .35s ease; }
+.ll-accordion-body.open { max-height: 600px; }
+.ll-accordion-content { padding: 0 0 22px; font-size: 14px; line-height: 1.65; color: #1a1a1a; }
+@media (max-width: 768px) {
+  .ll-hero { padding: 16px 16px 48px; }
+  .ll-hero-grid { grid-template-columns: 1fr; gap: 24px; }
+  .ll-gallery { grid-template-columns: 1fr; gap: 12px; }
+  .ll-thumbs { flex-direction: row; overflow-x: auto; order: 2; padding-bottom: 4px; gap: 6px; }
+  .ll-main-img-wrap { order: 1; }
+  .ll-thumb { width: 60px; height: 60px; flex-shrink: 0; }
+  .ll-buy { position: static; padding-top: 0; }
+  .ll-title { font-size: 38px; }
+  .ll-price-row { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 16px; padding-bottom: 16px; }
+  .ll-reviews-inline { margin-left: 0; width: 100%; }
+  .ll-presale-note { margin-top: 8px; margin-bottom: 20px; font-size: 13px; }
+  .ll-qty-row { margin-top: 0; }
+  .ll-specs-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 14px 0; }
+  .ll-spec-label { font-size: 9px; letter-spacing: 0.10em; }
+  .ll-spec-val { font-size: 13px; }
+  .ll-trust { grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 14px 0; }
+  .ll-trust-item { font-size: 10px; flex-direction: column; gap: 4px; text-align: center; }
+  .ll-description { font-size: 14px; margin-bottom: 20px; }
+  .ll-btn-buy { padding: 18px 20px; font-size: 13px; }
+}
+</style>
+
+<div class="ll-hero">
+  <div class="ll-hero-grid">
+    <div class="ll-gallery">
+      <div class="ll-thumbs">
+        {%- for media in product.media limit: 8 -%}
+          <button class="ll-thumb{% if forloop.first %} active{% endif %}"
+                  onclick="llSetImage({{ forloop.index0 }}, this)"
+                  type="button">
+            <img src="{{ media | img_url: '160x160', crop: 'center' }}"
+                 alt="{{ media.alt | escape }}" loading="lazy" />
+          </button>
+        {%- endfor -%}
+      </div>
+      <div class="ll-main-img-wrap">
+        <img id="ll-main-img"
+             src="{{ product.featured_media | img_url: '2048x2048' }}"
+             alt="{{ product.featured_media.alt | escape }}" />
+        <span class="ll-img-label" id="ll-img-label">FRONT</span>
+        <span class="ll-img-counter" id="ll-img-counter">1/{{ product.media.size }}</span>
+      </div>
+    </div>
+
+    <div class="ll-buy">
+      <div class="ll-eyebrow">{{ section.settings.eyebrow }}</div>
+
+      <h1 class="ll-title">
+        {{ section.settings.title_line1 }}<br>
+        <em>{{ section.settings.title_line2 }}</em>
+      </h1>
+
+      <p class="ll-subtitle">{{ section.settings.subtitle }}</p>
+
+      <div class="ll-price-row">
+        <span class="ll-price">
+          {{ current_variant.price | money_without_currency | replace: '.', ' ' }}
+          <span class="ll-price-currency">NOK</span>
+        </span>
+        <span class="ll-reviews-inline">
+          <span class="ll-stars">★★★★☆</span>
+          <span class="ll-review-score">{{ section.settings.review_score }}</span>
+          <a href="https://no.trustpilot.com/review/luca-luce.no" target="_blank" rel="noopener" class="ll-review-link">{{ section.settings.review_count }} anmeldelser</a>
+        </span>
+      </div>
+
+      {% if section.settings.presale_enabled %}
+        <div class="ll-presale-note">{{ section.settings.presale_text }}</div>
+      {% endif %}
+
+      <p class="ll-description">{{ section.settings.description }}</p>
+
+      <div class="ll-specs-grid">
+        <div><div class="ll-spec-label">Glass</div><div class="ll-spec-val">{{ section.settings.spec_glass }}</div></div>
+        <div><div class="ll-spec-label">Vekt</div><div class="ll-spec-val">{{ section.settings.spec_weight }}</div></div>
+        <div><div class="ll-spec-label">Størrelse</div><div class="ll-spec-val">{{ section.settings.spec_size }}</div></div>
+        <div><div class="ll-spec-label">Etui</div><div class="ll-spec-val">{{ section.settings.spec_case }}</div></div>
+      </div>
+
+      {%- form 'product', product, id: 'll-product-form' -%}
+        <input type="hidden" name="id" value="{{ current_variant.id }}" />
+        <input type="hidden" name="quantity" id="ll-qty-input" value="1" />
+        <div class="ll-qty-row">
+          <div class="ll-qty">
+            <button type="button" onclick="llQty(-1)">−</button>
+            <span class="ll-qty-num" id="ll-qty-val">1</span>
+            <button type="button" onclick="llQty(1)">+</button>
+          </div>
+          <button type="submit" class="ll-btn-buy{% if product.available == false %} ll-btn-sold-out{% endif %}"{% if product.available == false %} disabled{% endif %}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/>
+            </svg>
+            {% if product.available == false %}Tomt på lager{% else %}{{ section.settings.btn_text }} →{% endif %}
+          </button>
+        </div>
+      {%- endform -%}
+
+      <div class="ll-klarna">
+        <span class="ll-klarna-badge">Klarna</span>
+        <span>{{ section.settings.klarna_text }}</span>
+      </div>
+
+      <div class="ll-trust">
+        <div class="ll-trust-item"><span class="ll-trust-icon">◷</span> {{ section.settings.trust_1 }}</div>
+        <div class="ll-trust-item"><span class="ll-trust-icon">↺</span> {{ section.settings.trust_2 }}</div>
+        <div class="ll-trust-item"><span class="ll-trust-icon">◈</span> {{ section.settings.trust_3 }}</div>
+      </div>
+
+      <div class="ll-accordion">
+        <div class="ll-accordion-row">
+          <button class="ll-accordion-btn" type="button" onclick="llToggle('acc-1',this)">
+            <span>{{ section.settings.acc1_title }}</span><span class="ll-accordion-icon">+</span>
+          </button>
+          <div class="ll-accordion-body" id="acc-1">
+            <div class="ll-accordion-content">{{ section.settings.acc1_body }}</div>
+          </div>
+        </div>
+        <div class="ll-accordion-row">
+          <button class="ll-accordion-btn" type="button" onclick="llToggle('acc-2',this)">
+            <span>{{ section.settings.acc2_title }}</span><span class="ll-accordion-icon">+</span>
+          </button>
+          <div class="ll-accordion-body" id="acc-2">
+            <div class="ll-accordion-content">{{ section.settings.acc2_body }}</div>
+          </div>
+        </div>
+        <div class="ll-accordion-row">
+          <button class="ll-accordion-btn" type="button" onclick="llToggle('acc-3',this)">
+            <span>{{ section.settings.acc3_title }}</span><span class="ll-accordion-icon">+</span>
+          </button>
+          <div class="ll-accordion-body" id="acc-3">
+            <div class="ll-accordion-content">{{ section.settings.acc3_body }}</div>
+          </div>
+        </div>
+        <div class="ll-accordion-row">
+          <button class="ll-accordion-btn" type="button" onclick="llToggle('acc-4',this)">
+            <span>{{ section.settings.acc4_title }}</span><span class="ll-accordion-icon">+</span>
+          </button>
+          <div class="ll-accordion-body" id="acc-4">
+            <div class="ll-accordion-content">{{ section.settings.acc4_body }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var llMedia = [
+  {%- for media in product.media limit: 8 -%}
+    { src: "{{ media | img_url: '2048x2048' }}", alt: "{{ media.alt | escape | upcase | truncate: 20, '' }}" }{% unless forloop.last %},{% endunless %}
+  {%- endfor -%}
+];
+var llCurrentQty = 1;
+
+function llSetImage(i, btn) {
+  document.getElementById('ll-main-img').src = llMedia[i].src;
+  document.getElementById('ll-img-label').textContent = llMedia[i].alt || 'FRONT';
+  document.getElementById('ll-img-counter').textContent = (i+1) + '/' + llMedia.length;
+  document.querySelectorAll('.ll-thumb').forEach(function(t){ t.classList.remove('active'); });
+  btn.classList.add('active');
+}
+function llQty(d) {
+  llCurrentQty = Math.max(1, llCurrentQty + d);
+  document.getElementById('ll-qty-val').textContent = llCurrentQty;
+  document.getElementById('ll-qty-input').value = llCurrentQty;
+}
+function llToggle(id, btn) {
+  var body = document.getElementById(id);
+  var icon = btn.querySelector('.ll-accordion-icon');
+  var isOpen = body.classList.contains('open');
+  document.querySelectorAll('.ll-accordion-body').forEach(function(b){ b.classList.remove('open'); });
+  document.querySelectorAll('.ll-accordion-icon').forEach(function(ic){ ic.classList.remove('open'); });
+  if (!isOpen) { body.classList.add('open'); icon.classList.add('open'); }
+}
+</script>
+
+{% schema %}
+{
+  "name": "Produkthelt v2",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow-tekst", "default": "Aviator · Kolleksjon SS '26" },
+    { "type": "text", "id": "title_line1", "label": "Tittel linje 1", "default": "Luca Costa" },
+    { "type": "text", "id": "title_line2", "label": "Tittel linje 2 (kursiv)", "default": "Solbriller." },
+    { "type": "text", "id": "subtitle", "label": "Undertittel", "default": "Laidback. Luxurious." },
+    { "type": "text", "id": "review_score", "label": "Anmeldelses-score", "default": "4,4" },
+    { "type": "text", "id": "review_count", "label": "Antall anmeldelser", "default": "247" },
+    { "type": "textarea", "id": "description", "label": "Produktbeskrivelse", "default": "En klassisk aviator-form i lett acetat, med polariserte gradient-glass og subtile gull-detaljer ved tinningen. Skapt for kystvind, solrike dager og sene kvelder i byen — fra morgen til kveld." },
+    { "type": "text", "id": "spec_glass", "label": "Glass", "default": "Polarisert UV400" },
+    { "type": "text", "id": "spec_weight", "label": "Vekt", "default": "26 gram" },
+    { "type": "text", "id": "spec_size", "label": "Størrelse", "default": "55–16–145" },
+    { "type": "text", "id": "spec_case", "label": "Etui", "default": "Inkludert" },
+    { "type": "text", "id": "btn_text", "label": "Knapp-tekst", "default": "Legg i handlekurv" },
+    { "type": "text", "id": "klarna_text", "label": "Klarna-tekst", "default": "eller del på 4 betalinger à 299,75 kr — rentefritt" },
+    { "type": "text", "id": "trust_1", "label": "Tillits-tekst 1", "default": "Frakt 1–3 dager" },
+    { "type": "text", "id": "trust_2", "label": "Tillits-tekst 2", "default": "14 dagers retur" },
+    { "type": "text", "id": "trust_3", "label": "Tillits-tekst 3", "default": "2 års garanti" },
+    { "type": "text", "id": "acc1_title", "label": "Accordion 1 tittel", "default": "Om produktet" },
+    { "type": "textarea", "id": "acc1_body", "label": "Accordion 1 innhold", "default": "Luca Costa er designet for deg som vil ha tidløs eleganse, lett komfort og et eksklusivt uttrykk gjennom hele dagen. Den rene aviator-formen, de dype glassene og de subtile gulldetaljene skaper en balansert kombinasjon av mystikk, luksus og funksjon." },
+    { "type": "text", "id": "acc2_title", "label": "Accordion 2 tittel", "default": "Glass" },
+    { "type": "textarea", "id": "acc2_body", "label": "Accordion 2 innhold", "default": "TAC-linse · Polariserte – reduserer reflekser fra vann, snø og asfalt · 100 % UV-beskyttelse (UVA og UVB) · Ripebeskyttet overflate for bedre holdbarhet" },
+    { "type": "text", "id": "acc3_title", "label": "Accordion 3 tittel", "default": "Ordre og levering" },
+    { "type": "textarea", "id": "acc3_body", "label": "Accordion 3 innhold", "default": "Vi behandler alle ordre innen 1–3 virkedager. Du får e-post med sporingsinfo så snart pakken er sendt." },
+    { "type": "text", "id": "acc4_title", "label": "Accordion 4 tittel", "default": "Retur" },
+    { "type": "textarea", "id": "acc4_body", "label": "Accordion 4 innhold", "default": "Du har 14 dagers angrerett. For å få godkjent retur må produktet være ubrukt og i original innpakning." },
+    { "type": "header", "content": "Presale note" },
+    { "type": "checkbox", "id": "presale_enabled", "label": "Skru på presale-melding", "default": false },
+    { "type": "text", "id": "presale_text", "label": "Presale-tekst", "default": "Pre sale - Vi leverer etter 14.06.2026." }
+  ],
+  "presets": [{ "name": "Produkthelt" }]
+}
+{% endschema %}
